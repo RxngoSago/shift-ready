@@ -16,6 +16,7 @@ Everything is in one file, `www/index.html` (no build step, no dependencies exce
 
 - `ROOMS`: every room. Fields: `id`, `set` (`ch` care home, `sl` supported living, `dc` home care, `rec` office), `cc` (Care Certificate label), `art` (key into `ART`), `rb` (room colour), `place`, `topic`, `client`, `skin`, `hair`, `look`, `qs`.
 - Question types in `qs`: multiple choice `{q, o, a, why}` (with optional `d` distress deltas), put-in-order `{t:'seq', q, items, why}`, and form fields `{label, o, a, why}` for office rooms, which also have `form: {title, where, kind, scen}`.
+- Screens (`show(v)`): `intro` (how to play, first visit only, `save.seenIntro`), `pick` (choose carer), `world` (blocky pixel-art street, `drawWorld`, `BLD`, `goBuilding` walks the carer to a door), `home` (rooms of the building in `CURSET`), `play`, `done`.
 - `SETS`: the four buildings. `MIXES`: the "Full shift" door per building.
 - `CC` and `CCMAP`: the 16 Care Certificate standards and which room ids count toward each. Progress = stars earned / (3 × rooms) per standard.
 - `ART`: small SVG drawings for room cards.

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shift Ready</title>
-<meta name="claude:search" content="Shift Ready is a browser and mobile training game for care workers in the UK. Players pick rooms in an illustrated care home, supported living flats and a street of home care visits, each one a training topic such as moving and handling, infection control, fire safety, medication, safeguarding, dementia, autism, stoma, catheter and PEG care, diabetes, epilepsy, falls, sepsis and the Mental Health Act. Cartoon carers and residents act out each scenario, such as a smooth hoist transfer or a fall when the sling fails, depending on the answer. An office building turns paperwork into a game: read a scenario, then fill in accident and incident reports, weekly wellbeing reports and SBAR handovers by choosing the best entry for each section. A tracker shows progress across the 16 Care Certificate standards. Scenario questions, put-in-order challenges and a calm meter give instant feedback with explanations, stars and a score, like a quiz game crossed with e-learning.">
+<meta name="claude:search" content="Shift Ready is a browser and mobile training game for care workers in the UK. Players start with a short intro, choose a cartoon carer, then walk down a blocky pixel-art street and pick one of four buildings to enter: an illustrated care home, supported living flats and a street of home care visits, each one a training topic such as moving and handling, infection control, fire safety, medication, safeguarding, dementia, autism, stoma, catheter and PEG care, diabetes, epilepsy, falls, sepsis and the Mental Health Act. Cartoon carers and residents act out each scenario, such as a smooth hoist transfer or a fall when the sling fails, depending on the answer. An office building turns paperwork into a game: read a scenario, then fill in accident and incident reports, weekly wellbeing reports and SBAR handovers by choosing the best entry for each section. A tracker shows progress across the 16 Care Certificate standards. Scenario questions, put-in-order challenges and a calm meter give instant feedback with explanations, stars and a score, like a quiz game crossed with e-learning.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff1cf,#16182b);--ink:light-dark(#1b1f3b,#f5efe0);--soft:light-dark(#4d5170,#bdb8cc);--sky:light-dark(#9bd6ff,#22305c);--acc:light-dark(#d93a26,#ff6a52);--teal:light-dark(#17647e,#62b8d6);--card:light-dark(#ffffff,#23263f);--line:light-dark(#e6d6b0,#383b5a);--wall:light-dark(#f3d5a6,#3b3656);--roof:light-dark(#c4472f,#80332c);--ok:light-dark(#1d7a46,#58d08c);--okbg:light-dark(#dff5e7,#1b3a2b);--nobg:light-dark(#fde3dc,#46241f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -49,9 +49,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outli
   <div class="wrap">
     <div>
       <h1>Shift Ready</h1>
-      <p>Work shifts in a care home, a supported living service and on home care visits. Pick a room, help the people you meet, and learn the safe way to do it as you go.</p>
+      <div class="topbtns"><button type="button" class="tbtn" id="howto">How to play</button><button type="button" class="tbtn" id="chg">Change carer</button><button type="button" class="sndb" aria-pressed="true">Sound on</button></div>
     </div>
-    <div class="pick"><span>Your carer</span><div id="meRow"></div><button type="button" id="snd" class="sndb" aria-pressed="true">Sound on</button></div>
     <div class="stats" aria-live="polite">
       <div class="stat"><b id="sStars">0</b><span>stars earned</span></div>
       <div class="stat"><b id="sRooms">0</b><span>rooms done</span></div>
@@ -116,7 +115,61 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outli
     </details>
   </div>
 </section>
-<section id="home" class="band" aria-label="Places to work">
+<style>
+#intro,#pick{background:var(--sky);min-height:100%}
+.intro{max-width:780px;margin:0 auto;background:var(--card);border-radius:24px;padding:clamp(20px,4vw,40px)}
+.intro h1{font-size:clamp(42px,8vw,64px);font-weight:700}
+.intro>p{font-size:19px;margin:8px 0 0}
+.nut{list-style:none;padding:0;display:grid;gap:14px;margin:22px 0 26px}
+.nut li{display:flex;gap:16px;align-items:center}
+.nut li svg{width:56px;height:56px;flex:none}
+.nut b{display:block;font:600 20px/1.2 Fredoka,sans-serif}
+.nut span{font-size:16px;color:var(--soft)}
+.bigbtn{font-size:20px;min-height:56px;padding:12px 32px}
+#pick #meRow{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+#pick .me{width:120px;height:120px;border-width:4px}
+.topbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tbtn,.sndb{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-weight:800;font-size:14px}
+#world{background:var(--sky);padding-top:6px}
+#world h2{font-size:clamp(24px,3.6vw,34px);text-align:center;margin:0 0 10px}
+#wsvg{width:100%;height:auto;display:block;border-radius:18px;max-width:1100px;margin:0 auto;box-shadow:0 10px 0 rgba(0,0,0,.12)}
+.bld{cursor:pointer}.bld:hover>rect:first-child{opacity:.92}
+.wcl{animation:drift 40s linear infinite alternate}
+@keyframes drift{to{transform:translateX(60px)}}
+.golist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}
+.golist button{min-height:48px;padding:8px 18px;border-radius:12px;border:3px solid #6b4a2a;background:#a5743f;color:#fff8e6;font:400 14px Silkscreen,Fredoka,monospace}
+#toStreet{margin:0 auto 12px;display:flex}
+</style>
+<section id="intro" class="band" hidden aria-label="How to play">
+  <div class="intro">
+    <h1>Shift Ready</h1>
+    <p>A free training game for care workers. Practise the right thing to do, safely, before it matters for real.</p>
+    <ul class="nut">
+      <li><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1" width="8" height="7" fill="#5a3a28"/><rect x="4" y="4" width="8" height="5" fill="#e2b48c"/><rect x="5" y="5" width="2" height="2" fill="#222"/><rect x="9" y="5" width="2" height="2" fill="#222"/><rect x="3" y="9" width="10" height="6" fill="#17647e"/></svg><div><b>Pick your carer</b><span>Choose how you look on shift. You can change it any time.</span></div></li>
+      <li><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="6" width="14" height="9" fill="#c4472f"/><rect x="0" y="5" width="16" height="2" fill="#7a2e22"/><rect x="2" y="3" width="12" height="2" fill="#7a2e22"/><rect x="4" y="1" width="8" height="2" fill="#7a2e22"/><rect x="7" y="10" width="3" height="5" fill="#6d2b1f"/><rect x="3" y="8" width="3" height="3" fill="#9fd8ff"/><rect x="11" y="8" width="3" height="3" fill="#9fd8ff"/></svg><div><b>Choose where to work</b><span>A care home, supported living flats, home care visits, or the office for paperwork.</span></div></li>
+      <li><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="4" height="3" fill="#ff5c8a"/><rect x="9" y="2" width="4" height="3" fill="#ff5c8a"/><rect x="2" y="3" width="12" height="4" fill="#ff5c8a"/><rect x="4" y="7" width="8" height="3" fill="#ff5c8a"/><rect x="6" y="10" width="4" height="2" fill="#ff5c8a"/><rect x="1" y="13" width="14" height="2" fill="#1d7a46"/></svg><div><b>Help the people you meet</b><span>Pick what you would do, then watch what happens. Get it wrong safely and see why.</span></div></li>
+      <li><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="6" width="14" height="5" fill="#e6d6b0"/><rect x="1" y="6" width="9" height="5" fill="#f5a300"/><rect x="2" y="1" width="3" height="3" fill="#f5a300"/><rect x="7" y="1" width="3" height="3" fill="#f5a300"/><rect x="12" y="1" width="3" height="3" fill="#e6d6b0"/></svg><div><b>Earn stars, fill your bars</b><span>Stars fill your progress on the 16 Care Certificate standards.</span></div></li>
+    </ul>
+    <button type="button" class="btn bigbtn" id="letsgo">Let's go</button>
+  </div>
+</section>
+<section id="pick" class="band" hidden aria-label="Choose your carer">
+  <div class="intro">
+    <h2 style="font-size:clamp(32px,5vw,44px)">Choose your carer</h2>
+    <p>This is you on shift.</p>
+    <div id="meRow"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button type="button" class="btn bigbtn" id="goWorld">Start my shift</button><button type="button" class="sndb" aria-pressed="true">Sound on</button></div>
+  </div>
+</section>
+<section id="world" class="band" hidden aria-label="Choose a building">
+  <div class="wrap">
+    <h2>Where are you working today?</h2>
+    <svg id="wsvg" viewBox="0 0 960 540" role="group" aria-label="A street with four buildings. Tap one to go in."></svg>
+    <div class="golist"><button type="button" data-go="ch">Willow House</button><button type="button" data-go="sl">Maple Court</button><button type="button" data-go="dc">Elm Street</button><button type="button" data-go="rec">The office</button></div>
+  </div>
+</section>
+<section id="home" class="band" hidden aria-label="Rooms in this building">
+  <button type="button" class="btn ghost" id="toStreet">Back to the street</button>
   <div id="sets"></div>
 </section>
 
@@ -278,7 +331,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outli
     <div class="big"><div class="stars" id="dStars"></div><b id="dScore">0</b><span id="dMsg"></span></div>
     <h3 id="mHead" style="font-size:24px">Worth another look</h3>
     <ul class="miss" id="miss"></ul>
-    <div class="acts"><button class="btn" id="again" type="button">Play again</button><button class="btn ghost" id="home2" type="button">Back to the house</button></div>
+    <div class="acts"><button class="btn" id="again" type="button">Play again</button><button class="btn ghost" id="home2" type="button">Back to the building</button></div>
   </div>
 </section>
 </main>
@@ -654,7 +707,7 @@ street:'<polygon points="0,110 125,20 250,110" fill="var(--roof)"/><polygon poin
 function roomBtn(r,door){const b=save[r.id]||{};
   return '<button type="button" class="room'+(door?' door':'')+'" data-r="'+r.id+'" style="--rb:'+r.rb+'"><small>'+r.place+(r.cc?' · '+r.cc:'')+'</small><strong>'+r.topic+'</strong><svg viewBox="0 0 160 90" aria-hidden="true">'+ART[r.art]+'</svg><span class="stars" aria-label="'+(b.stars||0)+' of 3 stars">'+starsHTML(b.stars||0)+'</span></button>'}
 function drawHome(){
-  $('sets').innerHTML=SETS.map(t=>{const rs=ROOMS.filter(r=>r.set===t.id),m=MIXES.find(x=>x.set===t.id);
+  $('sets').innerHTML=SETS.filter(t=>t.id===CURSET).map(t=>{const rs=ROOMS.filter(r=>r.set===t.id),m=MIXES.find(x=>x.set===t.id);
     return '<div class="house"><div class="hhead"><h2>'+t.name+'</h2><span>'+t.kind+' · '+rs.length+' rooms</span></div><svg class="roof" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">'+roofs[t.roof]+'<rect x="0" y="100" width="1000" height="10" fill="rgba(0,0,0,.18)"/></svg><div class="walls" style="background:'+t.wall+'">'+rs.map(r=>roomBtn(r)).join('')+(m?roomBtn(m,true):'')+'</div><div class="ground" aria-hidden="true"></div></div>'}).join('');
   const st=ROOMS.reduce((s,r)=>s+((save[r.id]||{}).stars||0),0);
   const dn=ROOMS.filter(r=>save[r.id]).length;
@@ -821,9 +874,9 @@ spill:{set(){$('props').innerHTML='<ellipse id="pud" cx="0" cy="0" rx="50" ry="8
     if(ok){O('kit',P(t,0,.4));T('kit','translate(360,'+FL+')');const w=EP(t,.2,1);pose('me',{x:L(300,410,w),r:25*P(t,1,1.3)*(1-P(t,2.4,2.7)),ar:-40*P(t,1,1.3)});T('pud','translate(470,'+(FL-2)+') scale('+(1-EP(t,1.3,2.5))+')');if(t>2.5)mood('me','ok')}
     else{O('mop',1);T('mop','translate('+(380+osc(t,1.5,30))+','+FL+') rotate('+osc(t,1.5,14)+')');pose('me',{x:340,ar:-50+osc(t,1.5,10)});T('pud','translate(470,'+(FL-2)+') scale('+(1+EP(t,.4,2.4))+',1.3)');
       ['g0','g1'].forEach((g,i)=>{O(g,P(t,1+i*.3,1.3+i*.3));T(g,'translate('+(440+i*70)+','+(FL-20-Math.abs(osc(t,1.5,14)))+') scale(.8)')});if(t>2)mood('pt','no')}}},
-sick:{set(){$('props').innerHTML='<g id="home" style="opacity:0" transform="translate(640,40)"><rect x="-80" y="0" width="160" height="110" rx="12" fill="#fff" stroke="#1b1f3b" stroke-width="2"/><polygon points="-30,40 0,16 30,40" fill="#c4472f"/><rect x="-24" y="40" width="48" height="34" fill="#f3d5a6"/><rect x="-50" y="80" width="56" height="10" rx="3" fill="#5b8fd6"/><circle cx="-46" cy="74" r="7" fill="#e2b48c"/><text x="0" y="104" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="11" fill="#1b1f3b">Off sick for 48 hours</text></g><g id="snz" style="opacity:0"><circle r="22" fill="#b9d98c" opacity=".7"/><circle cx="18" cy="-8" r="14" fill="#b9d98c" opacity=".7"/></g>';pose('me',{x:200});pose('pt',{x:420});},
+sick:{set(){$('props').innerHTML='<g id="hm" style="opacity:0" transform="translate(640,40)"><rect x="-80" y="0" width="160" height="110" rx="12" fill="#fff" stroke="#1b1f3b" stroke-width="2"/><polygon points="-30,40 0,16 30,40" fill="#c4472f"/><rect x="-24" y="40" width="48" height="34" fill="#f3d5a6"/><rect x="-50" y="80" width="56" height="10" rx="3" fill="#5b8fd6"/><circle cx="-46" cy="74" r="7" fill="#e2b48c"/><text x="0" y="104" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="11" fill="#1b1f3b">Off sick for 48 hours</text></g><g id="snz" style="opacity:0"><circle r="22" fill="#b9d98c" opacity=".7"/><circle cx="18" cy="-8" r="14" fill="#b9d98c" opacity=".7"/></g>';pose('me',{x:200});pose('pt',{x:420});},
   d:3,run(t,ok){
-    if(ok){const w=EP(t,0,1.4);pose('me',{x:L(200,-80,w),h:walkLeg(t,w<1)/4});O('home',P(t,1.4,2));mood('pt','ok')}
+    if(ok){const w=EP(t,0,1.4);pose('me',{x:L(200,-80,w),h:walkLeg(t,w<1)/4});O('hm',P(t,1.4,2));mood('pt','ok')}
     else{pose('me',{h:osc(t,3,14)*P(t,.2,.5)*(1-P(t,.5,.7))});const [hx,hy]=headPos('me');const m=EP(t,.5,1.8);O('snz',P(t,.4,.6));T('snz','translate('+L(hx+30,ACT.pt.x,m)+','+(hy-Math.sin(m*Math.PI)*30)+') scale('+L(.6,1.4,m)+')');if(t>1.8)mood('pt','sick')}}},
 alarm:{set(){$('props').innerHTML='<rect x="545" y="196" width="44" height="36" rx="4" fill="#59606b"/>'+flameSVG('f1')+'<g transform="translate(300,96)"><rect x="-14" y="-14" width="28" height="28" rx="3" fill="#d12d2d"/><rect x="-8" y="-8" width="16" height="16" fill="#fff"/></g><g id="bell" style="opacity:0"><path d="M-16 10 q0 -28 16 -28 q16 0 16 28z" fill="#ffd34d" stroke="#b8860b" stroke-width="2"/><circle cy="13" r="4" fill="#b8860b"/><path d="M-26 -10 q-6 10 0 20 M26 -10 q6 10 0 20" stroke="#d12d2d" stroke-width="3" fill="none"/></g>'+smokeSVG('sm',5);pose('me',{x:140});pose('pt',{x:400});},
   idle(t){fire('f1',568,196,.7,t)},d:3.2,run(t,ok){
@@ -964,7 +1017,7 @@ let SFXT=[];
 function sfx(n,delay){if(save.mute||!AC)return;try{if(delay)SFXT.push(setTimeout(()=>{if(!save.mute&&SFX[n])SFX[n]()},delay*1000));else if(SFX[n])SFX[n]()}catch(e){}}
 function stopSfx(){SFXT.forEach(clearTimeout);SFXT=[]}
 const PSND={hoist:{no:[1.8,'bonk']},hoist2:{no:[1.8,'bonk']},drag:{no:[1.6,'bonk']},fall:{no:[1.2,'bonk']},walk:{no:[1.6,'bonk']},hazard:{no:[1.4,'bonk']},hypo:{no:[2.3,'bonk']},choke:{ok:[1.7,'pop'],no:[2,'bonk']},recov:{no:[1.9,'bonk']},alarm:{ok:[1.5,'bell'],no:[.5,'crackle']},ext:{no:[1,'boom']},pan:{no:[1,'boom']},cpr:{ok:[2.2,'zap']},seiz:{no:[1.2,'bonk']},door:{ok:[2.2,'siren']},obs:{no:[1,'buzz']}};
-function drawSnd(){const b=$('snd');if(!b)return;b.textContent=save.mute?'Sound off':'Sound on';b.setAttribute('aria-pressed',String(!save.mute))}
+function drawSnd(){document.querySelectorAll('.sndb').forEach(b=>{b.textContent=save.mute?'Sound off':'Sound on';b.setAttribute('aria-pressed',String(!save.mute))})}
 
 /* ---------- extra characters ---------- */
 PLAYS.hoist2={set(){PLAYS.hoist.set();pose('c2',{x:-80,o:1})},d:4.8,run(t,ok){
@@ -998,6 +1051,72 @@ function mgrScene(ok){
   MRAF=requestAnimationFrame(st);
 }
 
+/* ---------- blocky street world ---------- */
+let CURSET='ch',WRAF=0;
+const BLD=[
+ {id:'ch',x:150,name:'Willow House',kind:'Care home'},
+ {id:'sl',x:372,name:'Maple Court',kind:'Supported living'},
+ {id:'dc',x:592,name:'Elm Street',kind:'Home care visits'},
+ {id:'rec',x:812,name:'The office',kind:'Paperwork'}
+];
+const HZ=330;
+const bk=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+const win=(x,y,s)=>bk(x,y,s,s,'#3a4a5c')+bk(x+3,y+3,s-6,s-6,'#9fd8ff')+bk(x+3,y+3,(s-6)/2,(s-6)/2,'#d8f1ff');
+function treeB(x,s){s=s||1;const u=10*s;return '<g>'+bk(x-u/2,HZ-3*u,u,3*u,'#7a5230')+bk(x-2.5*u,HZ-7*u,5*u,4*u,'#3f8a3c')+bk(x-1.5*u,HZ-8*u,3*u,1*u,'#4f9a4a')+bk(x-2.5*u,HZ-7*u,u,u,'#5fae59')+bk(x+.5*u,HZ-5*u,u,u,'#2f6e2d')+bk(x-1.5*u,HZ-4*u,u,u,'#2f6e2d')+'</g>'}
+function bldSVG(b,starsTxt){
+  let s='';const x=b.x;
+  if(b.id==='ch'){s=bk(x-92,HZ-140,184,140,'url(#brick)')+[0,1,2,3,4,5].map(i=>bk(x-102+i*12,HZ-150-i*12,204-i*24,12,i%2?'#8a3424':'#7a2e22')).join('')+bk(x+40,HZ-222,20,40,'#5a5a5a')+win(x-76,HZ-124,30)+win(x-30,HZ-124,30)+win(x+16,HZ-124,30)+win(x+56,HZ-124,30)+win(x-76,HZ-66,30)+win(x+56,HZ-66,30)+bk(x-18,HZ-52,36,52,'#6d2b1f')+bk(x-14,HZ-48,28,44,'#8f3a29')+bk(x+6,HZ-28,4,4,'#f2cf6a')}
+  if(b.id==='sl'){s=bk(x-76,HZ-210,152,210,'url(#stone)')+bk(x-82,HZ-220,164,12,'#4a5568')+[0,1,2,3,4].map(r=>[0,1,2].map(c=>win(x-60+c*44,HZ-196+r*36,28)).join('')).join('')+bk(x-18,HZ-46,36,46,'#2f6a8f')+bk(x-14,HZ-42,28,38,'#3b82b0')}
+  if(b.id==='dc'){[[-48,'#d9a07a','#2f7f6a'],[48,'#e8c58a','#3f6a9e']].forEach(([o,w,r])=>{const cx=x+o;s+=bk(cx-40,HZ-86,80,86,w)+[0,1,2,3].map(i=>bk(cx-46+i*10,HZ-96-i*10,92-i*20,10,r)).join('')+win(cx-30,HZ-72,24)+win(cx+6,HZ-72,24)+bk(cx-12,HZ-40,24,40,'#6d2b1f')});
+    s+='<g>'+bk(x-30,HZ-4,60,4,'rgba(0,0,0,.2)')+bk(x-34,HZ-26,68,18,'#c0392b')+bk(x-22,HZ-40,40,14,'#c0392b')+bk(x-18,HZ-37,14,10,'#cfeaff')+bk(x+2,HZ-37,12,10,'#cfeaff')+bk(x-28,HZ-10,14,10,'#222')+bk(x+14,HZ-10,14,10,'#222')+'</g>'}
+  if(b.id==='rec'){s=bk(x-80,HZ-170,160,170,'#e8e2d0')+bk(x-86,HZ-180,172,12,'#59606b')+[0,1,2,3].map(r=>bk(x-66,HZ-160+r*30,132,20,'#5fb3c4')+bk(x-66,HZ-160+r*30,132,4,'#8fd1df')).join('')+bk(x-22,HZ-38,44,38,'#3a4a5c')+bk(x-18,HZ-34,17,34,'#9fd8ff')+bk(x+1,HZ-34,17,34,'#9fd8ff')}
+  const sx=x+(b.id==='dc'?0:0),sy=HZ+16;
+  return '<g class="bld" data-go="'+b.id+'" role="button" tabindex="0" aria-label="Go into '+b.name+', '+b.kind+'">'+s+
+    '<g transform="translate('+sx+','+(sy)+')"><rect x="-70" y="0" width="140" height="34" fill="#a5743f" stroke="#6b4a2a" stroke-width="3"/><text x="0" y="15" text-anchor="middle" font-family="Silkscreen, Fredoka, monospace" font-size="13" fill="#fff8e6">'+b.name+'</text><text x="0" y="29" text-anchor="middle" font-family="Silkscreen, Fredoka, monospace" font-size="10" fill="#ffe08a">'+starsTxt+'</text></g></g>';
+}
+function backRig(p){
+  const hair=p.hair,top=p.top,sk=p.skin;
+  return '<g id="wme"><rect x="-26" y="-6" width="52" height="8" fill="rgba(0,0,0,.18)"/>'+
+   '<g id="wlL">'+bk(-18,-44,16,44,'#3d3f5c')+'</g><g id="wlR">'+bk(2,-44,16,44,'#3d3f5c')+'</g>'+
+   bk(-22,-98,44,56,top)+bk(-22,-98,44,8,'rgba(255,255,255,.2)')+
+   '<g id="waL">'+bk(-36,-96,14,46,top)+bk(-36,-54,14,10,sk)+'</g><g id="waR">'+bk(22,-96,14,46,top)+bk(22,-54,14,10,sk)+'</g>'+
+   bk(-24,-142,48,44,sk)+bk(-24,-142,48,40,hair)+bk(-28,-124,6,12,sk)+bk(22,-124,6,12,sk)+
+   (p.look==='pony'?bk(-6,-108,12,26,hair):p.look==='bun'?bk(-10,-156,20,16,hair):p.look==='curly'?bk(-28,-146,56,30,hair):'')+'</g>';
+}
+function drawWorld(){
+  const me=CARERS[save.me||0];
+  const st=id=>{const rs=ROOMS.filter(r=>r.set===id);const got=rs.reduce((a,r)=>a+((save[r.id]||{}).stars||0),0);return got+' / '+rs.length*3+' stars'};
+  let grid='';for(let i=-14;i<=14;i++)grid+='<line x1="'+(480+i*22)+'" y1="'+HZ+'" x2="'+(480+i*90)+'" y2="540"/>';
+  let y=HZ,hgt=10;while(y<540){grid+='<line x1="0" y1="'+y.toFixed(0)+'" x2="960" y2="'+y.toFixed(0)+'"/>';y+=hgt;hgt*=1.28}
+  const paths=BLD.map(b=>'<polygon points="'+(b.x-16)+','+HZ+' '+(b.x+16)+','+HZ+' '+(480+(b.x-480)*.12+40)+',540 '+(480+(b.x-480)*.12-40)+',540" fill="url(#cobble)"/>').join('');
+  $('wsvg').innerHTML='<defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ec8ff"/><stop offset="1" stop-color="#d4f0ff"/></linearGradient>'+
+   '<pattern id="brick" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#c4472f"/><rect width="24" height="1.5" fill="#9a3524"/><rect x="0" y="0" width="1.5" height="6" fill="#9a3524"/><rect x="12" y="6" width="1.5" height="6" fill="#9a3524"/></pattern>'+
+   '<pattern id="stone" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#9aa8bd"/><rect width="10" height="10" fill="#8b9bb4"/><rect x="10" y="10" width="10" height="10" fill="#8b9bb4"/></pattern>'+
+   '<pattern id="cobble" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#b9b2a5"/><rect width="8" height="8" fill="#a8a094"/><rect x="8" y="8" width="8" height="8" fill="#c8c1b4"/></pattern></defs>'+
+   '<rect width="960" height="'+HZ+'" fill="url(#wsky)"/>'+bk(820,40,56,56,'#ffd34d')+bk(828,48,40,40,'#ffe680')+
+   '<g class="wcl">'+bk(80,60,90,22,'#fff')+bk(100,46,50,16,'#fff')+bk(520,90,110,22,'#fff')+bk(546,76,60,16,'#fff')+'</g>'+
+   bk(0,HZ-40,140,40,'#8fcf7a')+bk(120,HZ-24,200,24,'#9bd688')+bk(640,HZ-30,180,30,'#8fcf7a')+bk(860,HZ-50,100,50,'#9bd688')+
+   '<rect y="'+HZ+'" width="960" height="'+(540-HZ)+'" fill="#6cbf4a"/><g stroke="rgba(0,0,0,.09)" stroke-width="1.5">'+grid+'</g>'+paths+
+   treeB(262)+treeB(482,.8)+treeB(702)+treeB(30,1.1)+treeB(930,1.1)+
+   BLD.map(b=>bldSVG(b,st(b.id))).join('')+
+   '<g id="wmeT">'+backRig(me)+'</g>';
+  T('wmeT','translate(480,532) scale(1.2)');
+}
+function goBuilding(id){
+  const b=BLD.find(z=>z.id===id);if(!b)return;cancelAnimationFrame(WRAF);
+  const enter=()=>{CURSET=id;drawHome();show('home')};
+  sfx('pop');
+  if(RM()){enter();return}
+  const t0=performance.now(),dur=1.5;
+  const step=now=>{const t=(now-t0)/1000,p=EP(t,0,1.2),f=P(t,1.2,dur);
+    const x=L(480,b.x,p),y=L(532,HZ+2,p),s=L(1.2,.45,p);
+    T('wmeT','translate('+x.toFixed(1)+','+y.toFixed(1)+') scale('+s.toFixed(3)+')');
+    const sw=p<1?Math.sin(t*14)*5:0;T('wlL','translate(0,'+Math.max(0,sw)+')');T('wlR','translate(0,'+Math.max(0,-sw)+')');T('waL','translate(0,'+Math.max(0,-sw)+')');T('waR','translate(0,'+Math.max(0,sw)+')');
+    O('wmeT',1-f);
+    if(t<dur)WRAF=requestAnimationFrame(step);else enter()};
+  WRAF=requestAnimationFrame(step);
+}
+
 function drawMe(){
   $('meRow').innerHTML=CARERS.map((p,i)=>'<button type="button" class="me'+((save.me||0)===i?' on':'')+'" data-me="'+i+'" aria-label="Carer look '+(i+1)+'" aria-pressed="'+((save.me||0)===i)+'"><svg viewBox="-45 -190 90 110" aria-hidden="true">'+personSVG(0,p,'carer','',false).replace('translate(0,196)','translate(0,0)')+'</svg></button>').join('');
 }
@@ -1011,7 +1130,7 @@ function start(id){
   run={id,mix:!r.qs,qs,i:0,score:0,res:[],meter:60,picked:[],mist:0,done:false};
   show('play');render();
 }
-function show(v){['home','top','ccb','play','done'].forEach(s=>$(s).hidden=!(s===v||(v==='home'&&(s==='top'||s==='ccb'))));window.scrollTo(0,0)}
+function show(v){const V={intro:['intro'],pick:['pick'],world:['top','ccb','world'],home:['top','ccb','home'],play:['play'],done:['done']}[v]||[v];['intro','pick','world','home','top','ccb','play','done'].forEach(s=>$(s).hidden=!V.includes(s));if(v==='world'){cancelAnimationFrame(WRAF);drawWorld()}window.scrollTo(0,0)}
 
 function render(){
   const q=run.qs[run.i],r=run.mix?ALL.find(x=>x.id===run.id):q.room;
@@ -1114,9 +1233,16 @@ function finish(){
 document.addEventListener('click',e=>{
   const pp=e.target.closest('.scene .actor');
   if(pp){const c=pp.classList.contains('carer');pp.classList.remove('hop');void pp.getBoundingClientRect();pp.classList.add('hop');bubble(c?pickOne(SAY.me):pickOne(SAY.tap),c?'me':'pt');return}
+  const bg=e.target.closest('#wsvg .bld');if(bg){if(!save.mute)ensureAudio();goBuilding(bg.dataset.go);return}
   const b=e.target.closest('button');if(!b)return;
   if(!save.mute)ensureAudio();
-  if(b.id==='snd'){save.mute=!save.mute;persist();drawSnd();if(!save.mute){ensureAudio();sfx('chime')}return}
+  if(b.dataset.go){goBuilding(b.dataset.go);return}
+  if(b.id==='letsgo'){save.seenIntro=1;persist();show('pick');return}
+  if(b.id==='goWorld'){show('world');return}
+  if(b.id==='howto'){show('intro');return}
+  if(b.id==='chg'){show('pick');return}
+  if(b.id==='toStreet'){show('world');return}
+  if(b.classList.contains('sndb')){save.mute=!save.mute;persist();drawSnd();if(!save.mute){ensureAudio();sfx('chime')}return}
   if(b.id==='rp'){const q=run.qs[run.i];drawScene(q.room,q.ak);const sc=$('scene');sc.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'});const want=!run.lastOk;run.lastOk=want;b.textContent=want?'See what could go wrong':'Watch the safe way';setTimeout(()=>playOut(want),300);return}
   if(b.dataset.me!==undefined){save.me=+b.dataset.me;persist();drawMe();return}
   if(b.dataset.r)start(b.dataset.r);
@@ -1130,7 +1256,8 @@ document.addEventListener('click',e=>{
 
 window.claude?.hot?.snapshot?.(()=>({save}));
 {const d0=document.getElementById('ccd');if(d0)d0.addEventListener('toggle',()=>{d0.querySelector('summary').textContent=d0.open?'Hide standards':'Show all 16 standards'})}
-const boot=d=>{if(d&&d.save)save=d.save;drawMe();drawSnd();drawHome();show('home')};
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('#wsvg .bld');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goBuilding(g.dataset.go)}});
+const boot=d=>{if(d&&d.save)save=d.save;drawMe();drawSnd();drawHome();show(save.seenIntro?'world':'intro')};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>

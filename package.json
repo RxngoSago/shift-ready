@@ -1,0 +1,11 @@
+{
+  "name": "shift-ready",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shift Ready: a free training game for UK care workers, for web, Android and iOS",
+  "scripts": {
+    "sync": "npx cap sync",
+    "android": "npx cap open android",
+    "ios": "npx cap open ios"
+  }
+}

@@ -12,7 +12,7 @@ Live site: https://shift-ready-care-game.netlify.app (Netlify deploys automatica
 
 ## Current code
 
-Everything is in one file, `index.html` (no build step, no dependencies except Google Fonts). Key parts of the script, in order:
+Everything is in one file, `www/index.html` (no build step, no dependencies except Google Fonts). Netlify publishes the `www` folder, and Capacitor uses the same folder as its `webDir`, so one file serves the website and both apps. Key parts of the script, in order:
 
 - `ROOMS`: every room. Fields: `id`, `set` (`ch` care home, `sl` supported living, `dc` home care, `rec` office), `cc` (Care Certificate label), `art` (key into `ART`), `rb` (room colour), `place`, `topic`, `client`, `skin`, `hair`, `look`, `qs`.
 - Question types in `qs`: multiple choice `{q, o, a, why}` (with optional `d` distress deltas), put-in-order `{t:'seq', q, items, why}`, and form fields `{label, o, a, why}` for office rooms, which also have `form: {title, where, kind, scen}`.
@@ -58,10 +58,18 @@ Apple rejects apps that are just a website in a wrapper (guideline 4.2), so the 
 4. Reminders (local notifications for streaks and refreshers).
 5. Haptics on right and wrong answers.
 
-Technology decision (to confirm with the owner):
+Technology decision: **Capacitor** (decided 28 December 2026). It wraps the existing web game, so one codebase serves Netlify, Android and iOS and every animation is kept. Flutter was considered and rejected for now because it would mean rewriting the whole game.
 
-- Recommended: Capacitor, wrapping this existing web game so one codebase serves Netlify, Android and iOS. Fastest route; keeps every animation.
-- Alternative: Flutter. Means rewriting the game in Dart, including all SVG animations (CustomPainter or Rive). More native feel, but weeks to months more work and two codebases unless the web version is also rebuilt in Flutter.
+Setup already in the repo: `capacitor.config.json` (appId `app.shiftready.game`, a placeholder that must be changed to a domain the owner controls before the first store upload, because it can never change after), `package.json` with `sync`, `android` and `ios` scripts, and `www/` as the web folder.
+
+First steps on the owner's computer (ask before installing anything):
+
+1. Install Node.js LTS, Git and Android Studio.
+2. `npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios`
+3. `npx cap add android` (and `npx cap add ios` on a Mac).
+4. `npm run sync`, then `npm run android` to open Android Studio and run on an emulator or phone.
+5. Bundle the Google Fonts locally in `www/` so the app works offline.
+6. Then add the store features above, using official Capacitor plugins where possible (local notifications, haptics, filesystem or share for the certificate PDF, preferences for saved progress).
 
 Build Android first. iOS needs a Mac with Xcode or a cloud build service.
 

@@ -12,8 +12,8 @@ Shift Ready is a practice tool. It does not replace accredited training, the Car
 
 ## Run it
 
-It is a single `index.html` file with no build step. Open it in a browser, or deploy the folder to any static host.
+The game is a single file, `www/index.html`, with no build step. Open it in a browser, or deploy the `www` folder to any static host. The Android and iOS apps are built from the same folder with Capacitor (see CLAUDE.md).
 
 ## Deploy
 
-Netlify publishes the repository root (see `netlify.toml`).
+Netlify publishes the `www` folder (see `netlify.toml`).

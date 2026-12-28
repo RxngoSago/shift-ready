@@ -59,7 +59,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outli
 </header>
 
 <style>
-#home{background:var(--sky);padding-top:18px;padding-bottom:0}
+#home{background:var(--sky);padding-top:12px;padding-bottom:0}
 .house{max-width:1000px;margin:0 auto 0;position:relative}
 .house+.house{margin-top:36px}
 .hhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:8px}
@@ -81,34 +81,44 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outli
 @media(max-width:700px){.walls{grid-template-columns:repeat(2,minmax(0,1fr))}.room{min-height:170px}}
 </style>
 <main>
+<style>
+#ccb{background:var(--sky);color:var(--ink);padding-top:0;padding-bottom:6px}
+.cchead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;background:var(--card);border-radius:16px;padding:12px 16px}
+.cchead b{font:600 19px/1.2 Fredoka,sans-serif}
+.cchead span{font-size:14px;font-weight:700;color:var(--soft)}
+.ccall{flex:1 1 100%;height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+#ccd{margin-top:8px}
+#ccd summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border-radius:999px;background:var(--card);font-weight:800;font-size:15px;cursor:pointer;list-style:none}
+#ccd summary::-webkit-details-marker{display:none}
+#ccd summary::after{content:"";width:8px;height:8px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+#ccd[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+#ccd p{margin:10px 0;font-size:14px;color:var(--soft);max-width:70ch}
+#cc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+#cc li{display:flex;gap:10px;align-items:flex-start;min-width:0;padding:9px 12px;border-radius:12px;background:var(--card);font-weight:700;font-size:14px;line-height:1.3}
+#cc li b{font:700 19px/1 Fredoka,sans-serif;min-width:24px}
+#cc li small{display:block;font-weight:400;font-size:13px;color:var(--soft);margin-top:2px}
+#cc li.on{background:#f5a300;color:#1b1f3b}#cc li.on small{color:#1b1f3b}
+#cc li>span{flex:1;min-width:0}
+.ccbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}
+.ccbar i,.ccall i{display:block;height:100%;width:0;border-radius:inherit;background:#f5a300;transition:width .8s ease-out}
+#cc li.on .ccbar{background:rgba(27,31,59,.18)}#cc li.on .ccbar i{background:#1b1f3b}
+.ccpct{display:block;font:700 13px Nunito,sans-serif;margin-top:3px}
+</style>
+<section id="ccb" class="band" aria-label="Care Certificate tracker">
+  <div class="wrap">
+    <div class="cchead"><b>Care Certificate progress: <span id="ccP" style="font:inherit;color:inherit">0%</span></b><span><span id="ccN" style="font:inherit;color:inherit">0</span> of 16 standards complete</span>
+      <div class="ccall" role="progressbar" aria-label="Overall Care Certificate progress" aria-valuemin="0" aria-valuemax="100" id="ccAll"><i id="ccAllF"></i></div></div>
+    <details id="ccd"><summary>Show all 16 standards</summary>
+      <p>Each bar fills as you earn stars in the rooms that cover that standard, and turns gold at 100%. Practice here can support, but not replace, your assessed Care Certificate.</p>
+      <ul id="cc"></ul>
+    </details>
+  </div>
+</section>
 <section id="home" class="band" aria-label="Places to work">
   <div id="sets"></div>
 </section>
 
-<style>
-#ccb{background:var(--ink);color:var(--bg)}
-#ccb h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
-#ccb p{margin:0 0 18px;max-width:64ch}
-#cc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-#cc li{display:flex;gap:12px;align-items:flex-start;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid color-mix(in srgb,var(--bg) 25%,transparent);font-weight:700;font-size:15px;line-height:1.3}
-#cc li b{font:700 22px/1 Fredoka,sans-serif;min-width:28px}
-#cc li small{display:block;font-weight:400;font-size:13px;opacity:.8;margin-top:3px}
-#cc li.on{background:#f5a300;border-color:#f5a300;color:#1b1f3b}
-#cc li>span{flex:1;min-width:0}
-.ccbar,.ccall{height:10px;border-radius:6px;background:color-mix(in srgb,var(--bg) 22%,transparent);overflow:hidden;margin-top:8px}
-.ccall{height:16px;border-radius:9px;margin:4px 0 14px;max-width:640px}
-.ccbar i,.ccall i{display:block;height:100%;width:0;border-radius:inherit;background:#f5a300;transition:width .8s ease-out}
-#cc li.on .ccbar{background:rgba(27,31,59,.18)}#cc li.on .ccbar i{background:#1b1f3b}
-.ccpct{display:block;font:700 13px Nunito,sans-serif;margin-top:4px;opacity:.9}
-</style>
-<section id="ccb" class="band" aria-label="Care Certificate tracker">
-  <div class="wrap">
-    <h2>Care Certificate progress: <span id="ccP">0%</span></h2>
-    <div class="ccall" role="progressbar" aria-label="Overall Care Certificate progress" aria-valuemin="0" aria-valuemax="100" id="ccAll"><i id="ccAllF"></i></div>
-    <p><span id="ccN">0</span> of 16 standards complete. Each bar fills as you earn stars in the rooms that cover that standard, and turns gold at 100%. Practice here can support, but not replace, your assessed Care Certificate.</p>
-    <ul id="cc"></ul>
-  </div>
-</section>
+
 
 <style>
 #play{background:var(--bg);min-height:100%}
@@ -1067,6 +1077,7 @@ document.addEventListener('click',e=>{
 });
 
 window.claude?.hot?.snapshot?.(()=>({save}));
+{const d0=document.getElementById('ccd');if(d0)d0.addEventListener('toggle',()=>{d0.querySelector('summary').textContent=d0.open?'Hide standards':'Show all 16 standards'})}
 const boot=d=>{if(d&&d.save)save=d.save;drawMe();drawHome();show('home')};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

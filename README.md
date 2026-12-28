@@ -5,7 +5,7 @@ A browser and mobile training game for care workers in the UK. Players work shif
 - 36 rooms covering moving and handling, infection control, fire safety, medication, safeguarding, dementia, autism, mental health, clinical skills and more
 - Paperwork games: accident and incident reports, weekly wellbeing reports and SBAR handovers
 - Cartoon characters act out each scenario: the right answer plays the safe outcome, a wrong one shows what goes wrong
-- A tracker for the 16 Care Certificate standards
+- Progress bars for each of the 16 Care Certificate standards
 - Progress saved in the player's browser
 
 Shift Ready is a practice tool. It does not replace accredited training, the Care Certificate or employer policies.

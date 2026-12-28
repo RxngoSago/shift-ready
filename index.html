@@ -90,15 +90,22 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outli
 #ccb h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
 #ccb p{margin:0 0 18px;max-width:64ch}
 #cc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-#cc li{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:2px solid color-mix(in srgb,var(--bg) 25%,transparent);font-weight:700;font-size:15px;line-height:1.3}
+#cc li{display:flex;gap:12px;align-items:flex-start;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid color-mix(in srgb,var(--bg) 25%,transparent);font-weight:700;font-size:15px;line-height:1.3}
 #cc li b{font:700 22px/1 Fredoka,sans-serif;min-width:28px}
 #cc li small{display:block;font-weight:400;font-size:13px;opacity:.8;margin-top:3px}
 #cc li.on{background:#f5a300;border-color:#f5a300;color:#1b1f3b}
+#cc li>span{flex:1;min-width:0}
+.ccbar,.ccall{height:10px;border-radius:6px;background:color-mix(in srgb,var(--bg) 22%,transparent);overflow:hidden;margin-top:8px}
+.ccall{height:16px;border-radius:9px;margin:4px 0 14px;max-width:640px}
+.ccbar i,.ccall i{display:block;height:100%;width:0;border-radius:inherit;background:#f5a300;transition:width .8s ease-out}
+#cc li.on .ccbar{background:rgba(27,31,59,.18)}#cc li.on .ccbar i{background:#1b1f3b}
+.ccpct{display:block;font:700 13px Nunito,sans-serif;margin-top:4px;opacity:.9}
 </style>
 <section id="ccb" class="band" aria-label="Care Certificate tracker">
   <div class="wrap">
-    <h2><span id="ccN">0</span> of 16 Care Certificate standards practised</h2>
-    <p>A standard lights up once you earn at least one star in every room that covers it. Practice here can support, but not replace, your assessed Care Certificate.</p>
+    <h2>Care Certificate progress: <span id="ccP">0%</span></h2>
+    <div class="ccall" role="progressbar" aria-label="Overall Care Certificate progress" aria-valuemin="0" aria-valuemax="100" id="ccAll"><i id="ccAllF"></i></div>
+    <p><span id="ccN">0</span> of 16 standards complete. Each bar fills as you earn stars in the rooms that cover that standard, and turns gold at 100%. Practice here can support, but not replace, your assessed Care Certificate.</p>
     <ul id="cc"></ul>
   </div>
 </section>
@@ -640,11 +647,13 @@ function drawHome(){
   const dn=ROOMS.filter(r=>save[r.id]).length;
   const pts=ALL.reduce((s,r)=>s+((save[r.id]||{}).score||0),0);
   $('sStars').textContent=st+'/'+ROOMS.length*3;$('sRooms').textContent=dn+'/'+ROOMS.length;$('sBest').textContent=pts;
-  let got=0;
-  $('cc').innerHTML=CC.map((n,i)=>{const ids=CCMAP[i+1],ok=ids.every(id=>((save[id]||{}).stars||0)>=1);if(ok)got++;
+  let got=0,sum=0;
+  $('cc').innerHTML=CC.map((n,i)=>{const ids=CCMAP[i+1],st=ids.reduce((a,id)=>a+((save[id]||{}).stars||0),0),pct=Math.round(100*st/(3*ids.length)),ok=pct>=100;if(ok)got++;sum+=pct;
     const where=ids.map(id=>ROOMS.find(r=>r.id===id).topic).join(', ');
-    return '<li class="'+(ok?'on':'')+'"><b>'+(i+1)+'</b><span>'+n+'<small>Played in: '+where+'</small></span></li>'}).join('');
-  $('ccN').textContent=got;
+    return '<li class="'+(ok?'on':'')+'"><b>'+(i+1)+'</b><span>'+n+'<div class="ccbar" role="progressbar" aria-label="Standard '+(i+1)+' progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i data-w="'+pct+'"></i></div><span class="ccpct">'+(ok?'Complete':pct+'%')+'</span><small>Rooms: '+where+'</small></span></li>'}).join('');
+  const all=Math.round(sum/16);
+  $('ccN').textContent=got;$('ccP').textContent=all+'%';$('ccAll').setAttribute('aria-valuenow',all);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll('#cc i[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');$('ccAllF').style.width=all+'%'}));
 }
 
 const CARERS=[{skin:'#e2b48c',hair:'#5a3a28',top:'#17647e',look:'pony'},{skin:'#8a5a3c',hair:'#1e1e1e',top:'#7b4fb0',look:'curly'},{skin:'#f1c9a5',hair:'#c07a3a',top:'#2f7f6a',look:'short'},{skin:'#c68a62',hair:'#2a1e16',top:'#c4472f',look:'bun'}];

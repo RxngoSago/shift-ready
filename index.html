@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shift Ready</title>
+<meta name="claude:search" content="Shift Ready is a browser and mobile training game for care workers in the UK. Players pick rooms in an illustrated care home, supported living flats and a street of home care visits, each one a training topic such as moving and handling, infection control, fire safety, medication, safeguarding, dementia, autism, stoma, catheter and PEG care, diabetes, epilepsy, falls, sepsis and the Mental Health Act. Cartoon carers and residents act out each scenario, such as a smooth hoist transfer or a fall when the sling fails, depending on the answer. An office building turns paperwork into a game: read a scenario, then fill in accident and incident reports, weekly wellbeing reports and SBAR handovers by choosing the best entry for each section. A tracker shows progress across the 16 Care Certificate standards. Scenario questions, put-in-order challenges and a calm meter give instant feedback with explanations, stars and a score, like a quiz game crossed with e-learning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff1cf,#16182b);--ink:light-dark(#1b1f3b,#f5efe0);--soft:light-dark(#4d5170,#bdb8cc);--sky:light-dark(#9bd6ff,#22305c);--acc:light-dark(#d93a26,#ff6a52);--teal:light-dark(#17647e,#62b8d6);--card:light-dark(#ffffff,#23263f);--line:light-dark(#e6d6b0,#383b5a);--wall:light-dark(#f3d5a6,#3b3656);--roof:light-dark(#c4472f,#80332c);--ok:light-dark(#1d7a46,#58d08c);--okbg:light-dark(#dff5e7,#1b3a2b);--nobg:light-dark(#fde3dc,#46241f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.btn{min-height:48px;padding:10px 22px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:17px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{background:var(--sky);padding-bottom:0}
+#top .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
+#top h1{font-size:clamp(36px,6vw,52px);font-weight:700}
+#top p{margin:6px 0 0;max-width:56ch;font-size:17px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--card);border-radius:16px;padding:8px 16px;text-align:center}
+.stat b{display:block;font:700 26px/1.1 Fredoka,sans-serif}
+.stat span{font-size:13px;color:var(--soft)}
+.pick{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:800}
+#meRow{display:flex;gap:6px}
+.me{width:56px;height:56px;border-radius:16px;border:3px solid transparent;background:var(--card);padding:2px}
+.me.on{border-color:var(--acc)}
+.me svg{width:100%;height:100%}
+.me .m2,.me .m3,.me .m4,.me .sweat{display:none}
+</style>
+<header id="top" class="band">
+  <div class="wrap">
+    <div>
+      <h1>Shift Ready</h1>
+      <p>Work shifts in a care home, a supported living service and on home care visits. Pick a room, help the people you meet, and learn the safe way to do it as you go.</p>
+    </div>
+    <div class="pick"><span>Your carer</span><div id="meRow"></div></div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><b id="sStars">0</b><span>stars earned</span></div>
+      <div class="stat"><b id="sRooms">0</b><span>rooms done</span></div>
+      <div class="stat"><b id="sBest">0</b><span>total points</span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+#home{background:var(--sky);padding-top:18px;padding-bottom:0}
+.house{max-width:1000px;margin:0 auto 0;position:relative}
+.house+.house{margin-top:36px}
+.hhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:8px}
+.hhead h2{font-size:clamp(28px,4vw,40px)}
+.hhead span{font-weight:700;color:var(--soft)}
+.roof{display:block;width:100%;height:clamp(60px,10vw,110px)}
+.walls{background:var(--wall);padding:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;border-radius:0 0 6px 6px;box-shadow:0 8px 0 rgba(0,0,0,.12)}
+.room{position:relative;border:0;border-radius:6px;padding:10px 10px 12px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:190px;background:var(--rb);box-shadow:inset 0 -14px 0 rgba(0,0,0,.08);transition:transform .15s}
+.room:hover{transform:translateY(-3px)}
+.room svg{width:100%;height:auto;flex:1;max-height:120px}
+.room small{font-size:13px;color:#4d4560;font-weight:700}
+.room strong{font:600 19px/1.1 Fredoka,sans-serif;color:#1b1f3b}
+.stars{display:flex;gap:3px}
+.stars i{width:18px;height:18px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:rgba(0,0,0,.18)}
+.stars i.on{background:#f5a300}
+.room.door{background:#b8462f;color:#fff}
+.room.door small,.room.door strong{color:#fff}
+.ground{height:28px;background:light-dark(#5aa64a,#2d5a33);margin-inline:calc(-1*max(5vw,16px))}
+@media(max-width:700px){.walls{grid-template-columns:repeat(2,minmax(0,1fr))}.room{min-height:170px}}
+</style>
+<main>
+<section id="home" class="band" aria-label="Places to work">
+  <div id="sets"></div>
+</section>
+
+<style>
+#ccb{background:var(--ink);color:var(--bg)}
+#ccb h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+#ccb p{margin:0 0 18px;max-width:64ch}
+#cc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+#cc li{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:2px solid color-mix(in srgb,var(--bg) 25%,transparent);font-weight:700;font-size:15px;line-height:1.3}
+#cc li b{font:700 22px/1 Fredoka,sans-serif;min-width:28px}
+#cc li small{display:block;font-weight:400;font-size:13px;opacity:.8;margin-top:3px}
+#cc li.on{background:#f5a300;border-color:#f5a300;color:#1b1f3b}
+</style>
+<section id="ccb" class="band" aria-label="Care Certificate tracker">
+  <div class="wrap">
+    <h2><span id="ccN">0</span> of 16 Care Certificate standards practised</h2>
+    <p>A standard lights up once you earn at least one star in every room that covers it. Practice here can support, but not replace, your assessed Care Certificate.</p>
+    <ul id="cc"></ul>
+  </div>
+</section>
+
+<style>
+#play{background:var(--bg);min-height:100%}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:860px;margin:0 auto 14px}
+.bar h2{font-size:clamp(26px,4vw,36px);flex:1}
+.dots{display:flex;gap:6px;flex-wrap:wrap;max-width:860px;margin:0 auto 14px}
+.dots i{height:8px;flex:1;min-width:14px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.no{background:var(--acc)}.dots i.now{background:var(--teal)}
+.scene{max-width:860px;margin:0 auto;border-radius:22px 22px 0 0;background:var(--rb,#cfe8f5);display:block;width:100%;height:auto}
+.card{max-width:860px;margin:0 auto;background:var(--card);border-radius:0 0 22px 22px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.card h3{font:700 clamp(20px,2.6vw,24px)/1.3 Nunito,sans-serif;margin-bottom:16px;outline:none}
+.who{font-size:14px;font-weight:800;color:var(--teal);margin-bottom:6px}
+.opts{display:grid;gap:10px}
+.opt{min-height:52px;text-align:left;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:transparent;font-size:17px;font-weight:600;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--okbg);border-color:var(--ok)}
+.opt.wrong{background:var(--nobg);border-color:var(--acc)}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--okbg)}
+.fb.bad{background:var(--nobg)}
+.fb b{display:block;font:600 20px/1.2 Fredoka,sans-serif;margin-bottom:4px}
+.fb p{margin:0}
+.next{margin-top:16px;display:flex;justify-content:flex-end}
+.seqline{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border-radius:14px;border:2px dashed var(--line);margin-bottom:12px;counter-reset:s}
+.seqline span{padding:8px 12px;border-radius:999px;background:var(--okbg);font-weight:700;counter-increment:s}
+.seqline span::before{content:counter(s) ". "}
+.seqline em{color:var(--soft);font-style:normal;align-self:center;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:8px 16px;border-radius:999px;border:2px solid var(--teal);background:transparent;font-weight:700}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.meter{max-width:860px;margin:0 auto 12px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
+.meter div{flex:1;height:14px;border-radius:9px;background:var(--line);overflow:hidden}
+.meter span{display:block;height:100%;width:60%;background:var(--acc);transition:width .5s}
+.pts{font:700 22px Fredoka,sans-serif;color:var(--teal)}
+#paper{max-width:860px;margin:0 auto}
+.scen{background:var(--card);border-radius:16px;padding:14px 18px;margin-bottom:14px}
+.scen summary{font:600 22px Fredoka,sans-serif;cursor:pointer;min-height:32px}
+.scen p,.scen li{margin:8px 0}.scen ul{padding-left:20px;margin:6px 0}
+.sheet{color-scheme:light;background:#fffdf5;color:#1b1f3b;border-radius:6px;padding:18px clamp(14px,3vw,28px) 26px;box-shadow:0 12px 30px rgba(0,0,0,.14);border-left:4px solid #f0a0a0;scroll-margin-top:20px}
+.shead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;border-bottom:3px double #1b1f3b;padding-bottom:10px;margin-bottom:4px}
+.shead b{font:600 24px/1.1 Fredoka,sans-serif}.shead span{font-size:14px;color:#4d5170;font-weight:700}
+.frow{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:6px 18px;padding:12px 0;border-bottom:1px solid #d9e1ec;scroll-margin-top:16px}
+.frow.now{background:#fff3c8;margin-inline:-12px;padding-inline:12px;border-radius:8px}
+.flab{font-weight:800;font-size:15px;outline:none}
+.todo .fval{border-bottom:2px dotted #c9d3dc;min-height:26px}
+.fval{font:600 21px/1.3 Caveat,'Segoe Print','Comic Sans MS',cursive;color:#1f3c88;position:relative;padding-right:30px}
+.fval s{display:block;color:#c0392b;text-decoration-thickness:2px;opacity:.75;font-size:18px}
+.fix .ink{color:#c0392b}
+.ink{display:block;animation:write 1.1s ease-out both}
+.tick,.cross{position:absolute;right:0;top:2px;width:24px;height:24px;animation:pop .4s .9s ease-out both}
+.tick{background:#1d7a46;clip-path:polygon(10% 55%,25% 40%,42% 58%,80% 15%,95% 30%,42% 88%)}
+.cross{background:#c0392b;clip-path:polygon(15% 0,50% 35%,85% 0,100% 15%,65% 50%,100% 85%,85% 100%,50% 65%,15% 100%,0 85%,35% 50%,0 15%)}
+.hint{margin:0 0 8px;font-weight:700;font-size:15px}
+.oops{animation:sh .4s}
+.frow:not(.now) .ink,.frow:not(.now) .tick{animation:none}
+#paper .opt{border-color:#d9cfb5;color:#1b1f3b;background:#fff;font-size:16px}
+#paper .opt.right{background:#dff5e7;border-color:#1d7a46}#paper .opt.wrong{background:#fde3dc;border-color:#c0392b}
+#paper .fb{background:#dff5e7}#paper .fb.bad{background:#fde3dc}
+.stamp{display:inline-block;font:700 clamp(24px,4vw,34px)/1 Fredoka,sans-serif;padding:10px 18px;border:5px solid;border-radius:10px;transform:rotate(-6deg);margin:16px 0 4px;animation:slam .5s ease-out both}
+.stamp.ok{color:#1d7a46}.stamp.no{color:#c0392b}
+@keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes slam{0%{opacity:0;transform:rotate(-6deg) scale(3)}70%{opacity:1;transform:rotate(-6deg) scale(.9)}100%{transform:rotate(-6deg) scale(1)}}
+@media(max-width:600px){.frow{grid-template-columns:minmax(0,1fr)}}
+.scene .pp{cursor:pointer}
+.scene .actor{cursor:pointer}
+.scene .inner,.scene .eyes,.scene .bubble,.scene .heart,.scene .bang{transform-box:fill-box}
+.scene .actor .shut,.scene .actor .m2,.scene .actor .m3,.scene .actor .m4,.scene .actor .sweat{display:none}
+.scene .actor.mood-ok .m1,.scene .actor.mood-no .m1,.scene .actor.mood-hurt .m1{display:none}
+.scene .actor.mood-ok .m2,.scene .actor.mood-no .m3,.scene .actor.mood-hurt .m4,.scene .actor.mood-hurt .sweat,.scene .actor.mood-no .sweat{display:block}
+.scene .actor.mood-no .sweat,.scene .actor.mood-hurt .sweat{animation:drip 1s ease-in infinite}
+.scene .actor.mood-sleep .eyes{display:none}.scene .actor.mood-sleep .shut{display:block}
+.scene .actor.mood-sick .skin{fill:#b9d98c}.scene .actor.blue-skin .skin{fill:#9cb8ea}.scene .actor.gloved .hand{fill:#5b9cf0}
+.scene .actor.huh .inner{animation:shake .35s}
+.spin{animation:spin 1.2s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scene .pp *{transform-box:fill-box}
+.scene .inner{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.scene .client .inner{animation-delay:-1.3s}
+.scene .eyes{animation:blink 4s infinite;transform-origin:50% 50%}
+.scene .m2,.scene .m3,.scene .m4,.scene .sweat{display:none}
+.scene.ok .m1,.scene.no .client .m1,.scene.no .carer .m1{display:none}
+.scene.ok .m2{display:block}
+.scene.no .client .m3,.scene.no .carer .m4{display:block}
+.scene.no .client .sweat{display:block;animation:drip 1s ease-in infinite}
+.scene.no .client .brow{transform:rotate(8deg);transform-origin:50% 50%}
+.scene.ok .carer .inner{animation:jump .5s 2 ease-out}
+.scene.ok .ar{animation:wave .4s 3 ease-in-out;transform-origin:50% 0}
+.scene.no .client .fall{animation:shake .4s 2}
+.scene.fx-fall .client .fall{animation:topple .9s ease-in forwards;transform-origin:100% 100%}
+.scene.huh .client .fall{animation:shake .35s}
+.scene .hop .inner{animation:jump .45s ease-out}
+.heart{animation:rise 1.6s ease-out forwards;opacity:0}
+.spark{animation:pop .9s ease-out forwards;opacity:0;transform-origin:50% 50%}
+.flame{animation:flick .35s ease-in-out infinite alternate;transform-origin:50% 100%}
+.smoke{animation:smoke 2s ease-out infinite;opacity:0}
+.germ{animation:germ 1.4s ease-in-out infinite alternate}
+.pill{animation:scatter .9s cubic-bezier(.3,.6,.4,1) forwards}
+.siren{animation:blink2 .5s steps(2) infinite}
+.ecg{stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.2s linear forwards}
+.cup{animation:tip .6s ease-in forwards;transform-origin:100% 100%}
+.puddle{animation:spread 1s .4s ease-out forwards;transform:scaleX(0);transform-origin:0 50%}
+.cloud{animation:drop .5s ease-out}
+.bolt{animation:blink2 .6s steps(2) 4}
+.rain{animation:rain .5s linear infinite}
+.bang{animation:pop .5s ease-out both;transform-origin:50% 100%}
+.bubble{animation:pop .3s ease-out both;transform-origin:20% 100%}
+@keyframes bob{50%{transform:translateY(-3px) scaleY(1.01)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes jump{40%{transform:translateY(-22px)}}
+@keyframes wave{50%{transform:rotate(-150deg)}}
+@keyframes drip{to{transform:translateY(14px);opacity:0}}
+@keyframes topple{60%{transform:rotate(70deg)}80%{transform:rotate(84deg) translateY(-6px)}100%{transform:rotate(80deg)}}
+@keyframes rise{0%{opacity:0;transform:translate(0,40px) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-50px) scale(1.2)}}
+@keyframes pop{0%{opacity:0;transform:scale(0)}60%{opacity:1;transform:scale(1.3)}100%{opacity:1;transform:scale(1)}}
+@keyframes flick{from{transform:scale(.9,1)}to{transform:scale(1.08,1.15)}}
+@keyframes smoke{0%{opacity:.6;transform:translateY(20px) scale(.6)}100%{opacity:0;transform:translateY(-50px) scale(1.4)}}
+@keyframes germ{to{transform:translate(var(--dx),var(--dy))}}
+@keyframes scatter{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+@keyframes blink2{50%{opacity:.15}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes tip{to{transform:rotate(95deg)}}
+@keyframes spread{to{transform:scaleX(1)}}
+@keyframes drop{from{transform:translateY(-60px);opacity:0}}
+@keyframes rain{to{transform:translateY(10px);opacity:0}}
+</style>
+<section id="play" class="band" hidden aria-live="polite">
+  <div class="bar">
+    <button class="btn ghost" id="back" type="button">Leave room</button>
+    <h2 id="pTitle">Room</h2>
+    <div class="pts"><span id="pScore">0</span> pts</div>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="meter" id="meter" hidden><span id="mName">Distress</span><div><span id="mBar"></span></div></div>
+  <svg class="scene" id="scene" viewBox="0 0 860 260" aria-hidden="true"></svg>
+  <div class="card" id="card"></div>
+  <div id="paper" hidden></div>
+</section>
+
+<style>
+#done .wrap{max-width:860px}
+.big{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:10px 0 18px}
+.big .stars i{width:46px;height:46px}
+.big b{font:700 52px/1 Fredoka,sans-serif}
+.miss{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.miss li{background:var(--card);border-radius:14px;padding:14px 16px}
+.miss li b{display:block;margin-bottom:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+</style>
+<section id="done" class="band" hidden aria-live="polite">
+  <div class="wrap">
+    <h2 id="dTitle" tabindex="-1" style="font-size:clamp(32px,5vw,46px)">Room complete</h2>
+    <div id="dStamp" class="stamp" hidden></div>
+    <div class="big"><div class="stars" id="dStars"></div><b id="dScore">0</b><span id="dMsg"></span></div>
+    <h3 id="mHead" style="font-size:24px">Worth another look</h3>
+    <ul class="miss" id="miss"></ul>
+    <div class="acts"><button class="btn" id="again" type="button">Play again</button><button class="btn ghost" id="home2" type="button">Back to the house</button></div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{background:var(--ink);color:var(--bg)}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 40px;font-size:15px}
+footer h3{font-size:22px;margin-bottom:8px}
+footer p{margin:0 0 8px}
+footer button{background:transparent;border:2px solid currentColor;border-radius:999px;min-height:44px;padding:6px 16px;font-weight:700;color:inherit}
+</style>
+<footer class="band">
+  <div class="wrap">
+    <div>
+      <h3>A practice game, not a qualification</h3>
+      <p>Shift Ready helps carers rehearse good practice. It does not replace your induction, the Care Certificate, Oliver McGowan training, or practical moving and handling, fire and medication training with your employer.</p>
+      <p>Always follow your organisation's policies and each person's own care plan, risk assessments and support plans. If in doubt, stop and ask your senior.</p>
+    </div>
+    <div>
+      <h3>Built around</h3>
+      <p>The 16 Care Certificate standards (updated March 2025); Care Act 2014; Equality Act 2010; Mental Capacity Act 2005; Mental Health Act 1983 and 2025; RESTORE2 and NEWS2; UK GDPR; Health and Safety at Work Act 1974, COSHH and RIDDOR; Manual Handling Operations Regulations 1992 and LOLER 1998; National Infection Prevention and Control Manual; Regulatory Reform (Fire Safety) Order 2005; NICE guidance on medicines in care homes (SC1); Resuscitation Council UK guidance; IDDSI; Food Standards Agency advice; positive behaviour support.</p><p>Laws referred to are for England. Scotland, Wales and Northern Ireland have their own frameworks. Deprivation of liberty law changed after a Supreme Court ruling in June 2026, so follow your employer's current guidance on DoLS.</p>
+      <p><button type="button" id="reset">Reset my progress</button></p>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+const ART={
+bed:'<rect x="8" y="78" width="144" height="6" fill="rgba(0,0,0,.12)"/><rect x="18" y="44" width="10" height="38" rx="3" fill="#6b4a3a"/><rect x="128" y="52" width="8" height="30" rx="3" fill="#6b4a3a"/><rect x="22" y="56" width="112" height="16" rx="4" fill="#fff"/><rect x="58" y="52" width="76" height="20" rx="6" fill="#5b8fd6"/><rect x="58" y="52" width="76" height="6" rx="3" fill="#7fabe8"/><ellipse cx="40" cy="54" rx="14" ry="7" fill="#fff" stroke="#d9d4cc"/><path d="M100 82 L114 10 L150 10" stroke="#8b95a5" stroke-width="5" fill="none" stroke-linecap="round"/><line x1="150" y1="10" x2="150" y2="30" stroke="#8b95a5" stroke-width="3"/><path d="M140 30 h20 l-4 12 h-12z" fill="#e8a33a"/>',
+bath:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><path d="M14 50 h80 v14 a16 16 0 0 1 -16 16 h-48 a16 16 0 0 1 -16 -16z" fill="#fff" stroke="#c9d3dc" stroke-width="2"/><rect x="10" y="46" width="88" height="6" rx="3" fill="#e9eef2"/><path d="M84 46 v-18 h10" stroke="#9aa6b2" stroke-width="4" fill="none"/><rect x="110" y="36" width="34" height="12" rx="4" fill="#fff" stroke="#c9d3dc" stroke-width="2"/><rect x="124" y="48" width="6" height="32" fill="#c9d3dc"/><rect x="118" y="16" width="10" height="16" rx="2" fill="#4fb3c8"/><rect x="120" y="10" width="6" height="7" fill="#2f7f91"/><circle cx="40" cy="38" r="5" fill="#bfe6f5"/><circle cx="52" cy="30" r="4" fill="#bfe6f5"/><circle cx="62" cy="40" r="3" fill="#bfe6f5"/>',
+fire:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><rect x="10" y="48" width="80" height="32" fill="#8d6e5a"/><rect x="10" y="44" width="80" height="6" fill="#cfc6bd"/><circle cx="32" cy="44" r="8" fill="#3a3a3a"/><rect x="22" y="30" width="22" height="10" rx="3" fill="#59606b"/><rect x="100" y="12" width="40" height="68" fill="#c98a4a" stroke="#7a5230" stroke-width="2"/><rect x="108" y="20" width="24" height="16" fill="#e7f3fb" stroke="#7a5230"/><text x="120" y="52" text-anchor="middle" font-size="7" font-family="sans-serif" fill="#fff" font-weight="700">FIRE DOOR</text><rect x="72" y="54" width="12" height="24" rx="4" fill="#d12d2d"/><rect x="72" y="60" width="12" height="5" fill="#1b1b1b"/><path d="M78 54 v-6 h6" stroke="#222" stroke-width="2" fill="none"/><circle cx="64" cy="16" r="7" fill="#d12d2d"/><circle cx="64" cy="16" r="3" fill="#fff"/>',
+med:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><rect x="40" y="22" width="80" height="54" rx="6" fill="#e9eef5" stroke="#9fb0c4" stroke-width="2"/><rect x="48" y="32" width="64" height="12" rx="3" fill="#cbd6e4"/><rect x="48" y="50" width="64" height="12" rx="3" fill="#cbd6e4"/><circle cx="50" cy="80" r="5" fill="#555"/><circle cx="110" cy="80" r="5" fill="#555"/><rect x="52" y="8" width="10" height="14" rx="2" fill="#e8a33a"/><rect x="66" y="10" width="8" height="12" rx="2" fill="#fff" stroke="#ccc"/><rect x="80" y="12" width="26" height="10" rx="2" fill="#fff" stroke="#9fb0c4"/><line x1="84" y1="15" x2="102" y2="15" stroke="#9fb0c4"/><line x1="84" y1="19" x2="98" y2="19" stroke="#9fb0c4"/>',
+sens:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><rect x="18" y="10" width="20" height="70" rx="10" fill="#bde3ff" stroke="#7fb6e0" stroke-width="2"/><circle cx="28" cy="66" r="4" fill="#fff"/><circle cx="25" cy="48" r="3" fill="#fff"/><circle cx="31" cy="30" r="3.5" fill="#fff"/><rect x="14" y="76" width="28" height="6" rx="2" fill="#6f6a8f"/><path d="M70 80 q-6 -30 26 -32 q34 2 28 32z" fill="#e88a3a"/><path d="M78 58 q16 -10 34 0" stroke="#f4b070" stroke-width="4" fill="none"/><path d="M50 8 q20 14 40 0 q20 14 40 0" stroke="#7a7290" fill="none"/><circle cx="60" cy="13" r="3" fill="#ffd34d"/><circle cx="80" cy="10" r="3" fill="#ff7ab3"/><circle cx="100" cy="13" r="3" fill="#7ee0c2"/><circle cx="120" cy="10" r="3" fill="#ffd34d"/>',
+lounge:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><circle cx="120" cy="22" r="13" fill="#fff" stroke="#6b4a3a" stroke-width="3"/><line x1="120" y1="22" x2="120" y2="14" stroke="#333" stroke-width="2"/><line x1="120" y1="22" x2="126" y2="24" stroke="#333" stroke-width="2"/><rect x="20" y="40" width="64" height="38" rx="10" fill="#c0504d"/><rect x="26" y="30" width="52" height="30" rx="10" fill="#d4655f"/><rect x="14" y="50" width="16" height="28" rx="6" fill="#a94440"/><rect x="74" y="50" width="16" height="28" rx="6" fill="#a94440"/><rect x="104" y="44" width="4" height="36" fill="#6b4a3a"/><path d="M94 44 h24 l-6 -16 h-12z" fill="#f2cf6a"/><rect x="44" y="8" width="28" height="20" fill="#fff" stroke="#6b4a3a" stroke-width="2"/><circle cx="54" cy="18" r="4" fill="#9ab"/><circle cx="62" cy="18" r="4" fill="#cba"/>',
+calm:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><circle cx="130" cy="18" r="10" fill="#ffd34d"/><rect x="34" y="40" width="10" height="42" fill="#7a5230"/><circle cx="39" cy="30" r="22" fill="#4f9a4a"/><circle cx="26" cy="38" r="13" fill="#5fae59"/><circle cx="52" cy="40" r="12" fill="#3f8a3c"/><rect x="72" y="56" width="66" height="8" rx="3" fill="#a5743f"/><rect x="72" y="44" width="66" height="6" rx="3" fill="#a5743f"/><rect x="76" y="64" width="5" height="16" fill="#7a5230"/><rect x="129" y="64" width="5" height="16" fill="#7a5230"/><circle cx="96" cy="78" r="4" fill="#ff7ab3"/><circle cx="106" cy="76" r="4" fill="#ffd34d"/>',
+door:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.15)"/><rect x="50" y="6" width="60" height="76" rx="30" ry="0" fill="#6d2b1f"/><path d="M50 36 a30 30 0 0 1 60 0 v46 h-60z" fill="#8f3a29"/><circle cx="80" cy="34" r="10" fill="#cfe8f5" stroke="#f2cf6a" stroke-width="3"/><circle cx="100" cy="56" r="3" fill="#f2cf6a"/><rect x="44" y="80" width="72" height="6" rx="2" fill="#3a2a22"/>'
+};
+
+const ROOMS=[
+{id:'mh',art:'bed',rb:'#cfe3f7',place:'Bedroom 4',topic:'Moving and handling',client:'Mrs Patel',skin:'#a8714f',hair:'#d9d9d9',qs:[
+{q:'Mrs Patel has slid down the bed. A colleague says, "Just put your arms under her armpits and we\'ll pull her up." What do you do?',o:['Agree, as long as you both lift together on a count of three','Say no, and use a slide sheet as set out in her moving and handling plan','Ask Mrs Patel to push with her heels while you pull her arms','Leave her until the next shift has more staff'],a:1,why:'The underarm "drag lift" is a banned technique. It can dislocate shoulders, tear skin and injure your back. Use the equipment and method in her care plan, such as slide sheets with a trained colleague.'},
+{q:'Before any task, you assess risk using TILE. What does TILE stand for?',o:['Task, Individual, Load, Environment','Time, Instructions, Lifting, Equipment','Task, Injury, Lift, Evacuate','Training, Individual, Location, Equipment'],a:0,why:'TILE (sometimes TILEO, adding Other factors) covers the Task, the Individual doing it (you), the Load (here, the person and their needs) and the Environment. It comes from the Manual Handling Operations Regulations approach.'},
+{q:'You are about to hoist Mrs Patel. Which check matters most before you start?',o:['That the hoist is fully charged and nothing else','That the sling is the type and size in her care plan, is undamaged, and the hoist and sling are in date for their LOLER inspection','That the room is warm enough','That she has eaten recently'],a:1,why:'Use only the sling assessed for that person, check it for fraying or damaged loops, and check the hoist and sling are within their 6-monthly LOLER thorough examination. Battery and environment matter too, but the wrong or damaged sling can cause a fall.'},
+{q:'Her care plan says the hoist needs two carers. Your colleague is on break and Mrs Patel wants to sit in her chair now. What do you do?',o:['Hoist her alone, carefully','Explain kindly that you need a second carer and will be back shortly, make her comfortable and find a colleague','Help her stand and pivot instead','Ask her family member to be the second person'],a:1,why:'Never do a two-person transfer alone or swap in a method that is not in the plan. Tell her what is happening, keep her comfortable and get trained help.'},
+{q:'You are walking with a resident who starts to fall. What is the safest action?',o:['Grab them under the arms to stop the fall','Step back and let them fall','Guide them gently to the floor if you can, protect their head, then call for help','Hold them up against the wall until help arrives'],a:2,why:'Trying to catch a falling person injures carers and often the person too. Guide them down if safe, protect the head, stay with them and call for help. Do not lift them from the floor without checking for injury and using the right equipment, such as an inflatable lifting cushion.'},
+{t:'seq',q:'Put the steps for a safe hoist transfer in order.',items:['Check the care plan','Explain and gain consent','Check sling and hoist','Fit the sling and attach','Lift, move and lower slowly','Record and report anything new'],why:'Plan, communicate, check equipment, then carry out the move with the person informed throughout. Record anything new, such as pain or a change in ability, so the plan can be reviewed.'}
+]},
+{id:'ic',art:'bath',rb:'#d5f0ee',place:'Bathroom',topic:'Hygiene and infection control',client:'Mr Okafor',skin:'#5a3a28',hair:'#2a2a2a',qs:[
+{q:'How long should a thorough handwash with soap and water take?',o:['About 10 seconds','About 40 to 60 seconds','About 2 minutes','As long as the water is running'],a:1,why:'A full handwash covering all surfaces takes about 40 to 60 seconds. Alcohol hand rub takes about 20 to 30 seconds, but does not work on visibly dirty hands or against some bugs, such as C. difficile and norovirus.'},
+{q:'You have worn gloves for Mr Okafor\'s personal care. After taking them off you should:',o:['Move on to the next person, as gloves kept your hands clean','Wash your hands or use hand rub','Put on a fresh pair straight away','Rinse your hands briefly in cold water'],a:1,why:'Gloves can have tiny holes and hands get contaminated when you take them off. Always clean your hands after removing gloves.'},
+{t:'seq',q:'Put on your PPE in the right order.',items:['Hand hygiene','Apron','Mask','Eye protection','Gloves'],why:'Gloves go on last so they stay clean and cover the cuffs of anything else. Only wear the mask and eye protection when the task or your local policy needs them.'},
+{t:'seq',q:'Now take your PPE off in the right order.',items:['Gloves','Apron','Eye protection','Mask','Hand hygiene'],why:'Remove the most contaminated items first (gloves, then apron), handle masks by the ties or loops, and finish with hand hygiene. Many policies also add hand hygiene straight after removing gloves.'},
+{q:'There is a spill of urine with blood on the bathroom floor. What do you do?',o:['Mop it up with the normal floor mop','Put on PPE, use the body-fluid spill kit as your policy says, and dispose of waste correctly','Cover it with paper towels and wait for domestic staff','Spray air freshener and put up a wet floor sign'],a:1,why:'Treat all body fluids as potentially infectious. Use PPE and the spill kit (usually a chlorine-based product), follow your policy, and dispose of waste in the correct clinical waste stream.'},
+{q:'You had diarrhoea and vomiting last night but feel fine this morning. When can you return to work?',o:['Now, as you feel fine','After you have taken medicine for it','Once you have been free of symptoms for 48 hours','After 24 hours if you wear a mask'],a:2,why:'Norovirus spreads very easily in care settings. Stay off until 48 hours after your last symptom and tell your manager.'}
+]},
+{id:'fs',art:'fire',rb:'#ffe0cf',place:'Kitchen corridor',topic:'Fire safety',client:'Mrs Brown',skin:'#f1c9a5',hair:'#b8b8b8',qs:[
+{q:'You smell smoke and see flames coming from the laundry room. What do you do first?',o:['Try to put it out','Raise the alarm at the nearest call point','Go and find the manager','Open windows to let the smoke out'],a:1,why:'Raise the alarm first so everyone is warned, then follow your fire procedure, including making sure 999 is called. Opening windows feeds a fire with oxygen.'},
+{q:'A kettle plug catches fire. Which extinguisher is right for electrical fires?',o:['Water (red label)','Foam (cream label)','CO2 (black label)','Wet chemical (yellow label)'],a:2,why:'CO2 (black label) is safe on electrical fires. Never use water on electrical equipment. Only use an extinguisher if you are trained, the fire is small and your exit is behind you.'},
+{q:'A pan of cooking oil catches fire. What should you never do?',o:['Turn off the heat if it is safe to do so','Use a fire blanket','Use a wet chemical extinguisher','Throw water on it'],a:3,why:'Water on burning oil makes it explode into a fireball. Turn off the heat if safe, then use a fire blanket or wet chemical (yellow label) extinguisher, or leave and raise the alarm.'},
+{q:'A fire door to the lounge is wedged open to help with the tea trolley. What do you do?',o:['Leave it, as it makes the job easier','Remove the wedge and let the door close, and report it','Wedge it open only during the day','Put a sign on the door'],a:1,why:'Fire doors hold back fire and smoke for vital minutes. A wedged door lets smoke spread. Fire doors may only be held open by approved hold-open devices linked to the alarm.'},
+{q:'Many care homes use "progressive horizontal evacuation". What does it mean?',o:['Everyone leaves by the front door at once','Moving residents through fire doors into the next safe compartment on the same floor, away from the fire','Taking residents down the lift','Staying in rooms with doors shut until the fire service arrives'],a:1,why:'Fire compartments let you move people a short distance sideways to safety first, then further if needed. Never use the lift in a fire unless it is a designated evacuation lift.'},
+{q:'Mrs Brown uses a wheelchair and has hearing loss. Where would you find how to evacuate her safely?',o:['Her Personal Emergency Evacuation Plan (PEEP)','The visitors\' book','The fire extinguisher label','Her medication chart'],a:0,why:'A PEEP sets out how each person will be alerted and moved in an emergency, the equipment needed (such as an evacuation chair or ski sheet) and how many staff are needed. Know the PEEPs for the people you support.'}
+]},
+{id:'md',art:'med',rb:'#e6e3f7',place:'Medication room',topic:'Medication',client:'Mr Davies',skin:'#e7b98f',hair:'#7a6a5a',qs:[
+{q:'Which of these is not one of the "rights" of medication administration?',o:['Right person','Right dose','Right colour of tablet','Right route'],a:2,why:'The rights are usually: right person, medicine, dose, route and time, plus the right to refuse and the right documentation. Tablets can change colour between brands, so never rely on colour; check the label against the MAR chart.'},
+{q:'When should you sign the MAR chart?',o:['Before you go to the person, to save time','Straight after you have seen the person take the medicine','At the end of the medication round','At the end of your shift'],a:1,why:'Only sign once you have seen the medicine taken. Signing in advance is a serious error and could lead to a double dose or a missed dose being hidden.'},
+{q:'Mr Davies refuses his evening tablets. What do you do?',o:['Crush them into his yoghurt','Respect his decision, try again later if appropriate, record the refusal on the MAR chart and tell your senior','Tell him he will get ill if he does not take them','Leave them on his table for later'],a:1,why:'People have the right to refuse. Hiding medicine in food (covert medication) is only allowed after a Mental Capacity Act assessment and a documented best interests decision with the GP and pharmacist. Never leave medicine unattended.'},
+{q:'You realise you gave Mr Davies the wrong dose. What now?',o:['Say nothing, as he seems fine','Correct the MAR chart quietly','Tell your senior straight away, get medical advice (GP or NHS 111), watch him closely, and record and report it','Skip his next dose to balance it out'],a:2,why:'Act and be honest at once. Fast medical advice keeps the person safe. Care providers have a duty of candour to be open when things go wrong, and reporting helps stop the same error happening again.'},
+{q:'A box of tablets has no pharmacy label and you cannot read the name. What do you do?',o:['Give them anyway, the family says they are his','Do not give them; tell your senior and check with the pharmacy','Look the tablets up online and decide','Give half a tablet to be safe'],a:1,why:'Only give medicines from their original, correctly labelled container that match the MAR chart. If anything is unclear, stop and check with your senior or the pharmacist.'},
+{q:'Mr Davies has paracetamol prescribed "when required" (PRN). How do you give it safely?',o:['Give it with every meal','Follow his PRN protocol, check when he last had it, and record the time, dose and reason','Give it whenever a family member asks','Give it at bedtime to help him sleep'],a:1,why:'A PRN protocol explains when the medicine can be given, the maximum dose and minimum gap between doses. Recording the time and reason helps avoid overdose and shows whether it works.'}
+]},
+{id:'au',art:'sens',rb:'#f7e1ef',place:'Sensory room',topic:'Autism',client:'Sam',skin:'#d9a47c',hair:'#4a2e1e',qs:[
+{q:'You want Sam to come for his shower. Which is the clearest way to ask?',o:['"Let\'s pop you in the shower in a jiffy, shall we?"','"Sam, it is shower time now. Shower, then breakfast."','"You need a shower, don\'t you, mate?"','Lots of reasons why he should have a shower'],a:1,why:'Many autistic people process language literally and need time to respond. Use their name, short clear words, the order of what happens next, and give processing time. Avoid idioms like "pop you in" or "in a jiffy".'},
+{q:'Sam flaps his hands and rocks while watching TV. What should you do?',o:['Ask him to stop, as other residents might stare','Hold his hands gently to calm him','Let him carry on; it is stimming and may help him self-regulate','Turn the TV off'],a:2,why:'Stimming helps many autistic people manage feelings and sensory input. Only step in if it is causing harm, and then follow his support plan.'},
+{q:'Sam\'s usual key worker is off sick today. How can you help?',o:['Do not mention it; he might not notice','Tell him early and clearly, using his visual schedule or photos to show who is supporting him today','Change the rest of his routine too, to keep it fair','Ask his key worker to call in'],a:1,why:'Unexpected change can be very distressing. Giving warning and using visual supports, such as a photo of who is on shift, helps Sam know what to expect.'},
+{q:'The lounge is loud and bright. Sam covers his ears and starts shouting. This is most likely:',o:['Bad behaviour to get attention','A sign of sensory overload that could lead to a meltdown','A sign he is bored','A sign he wants to watch something else'],a:1,why:'A meltdown is an involuntary response to being overwhelmed, not a tantrum. Lower the demands, reduce noise and light, offer a quiet space and any aids in his plan such as ear defenders, and keep everyone safe.'},
+{q:'During a meltdown, what helps most?',o:['Talking a lot to reassure him','Giving several choices quickly','Few words, a calm voice, space, and a quieter environment','Touching his arm to comfort him'],a:2,why:'Extra talking, questions and touch add to the overload. Keep language minimal, give space and time, and follow his support plan. Afterwards, he may need rest and quiet.'},
+{q:'In England, what training on learning disability and autism must CQC-registered providers give their staff?',o:['Oliver McGowan Mandatory Training','No training is required','Only a leaflet at induction','Training only for nurses'],a:0,why:'The Health and Care Act 2022 requires CQC-registered providers to make sure staff get training in learning disability and autism. The Oliver McGowan Mandatory Training is the government\'s preferred and recommended package.'}
+]},
+{id:'de',art:'lounge',rb:'#fbe6c8',place:'Lounge',topic:'Dementia',client:'Mr Jones',skin:'#efc29c',hair:'#e0e0e0',qs:[
+{q:'Mr Jones is upset and asking for his wife, Mary. Mary died eight years ago. What is the kindest response?',o:['"Mary died eight years ago, you know that."','"She\'s at the shops, she\'ll be back soon."','"You\'re missing Mary. Tell me about her. What was she like?"','Ignore it and change the subject'],a:2,why:'Telling him again can make him grieve as if for the first time. Respond to the feeling: acknowledge it, talk about Mary, and offer comfort. Avoid elaborate lies that can break trust.'},
+{q:'How should you approach Mr Jones when he is sitting down?',o:['From behind so you don\'t startle him','From the front, at his eye level, saying your name and what you are there to do','Quickly, so you don\'t waste his time','Loudly, in case he can\'t hear'],a:1,why:'Dementia can affect how people see and process what is around them. Coming from the front at eye level, smiling and introducing yourself helps him feel safe.'},
+{q:'Every day around 4pm Mr Jones becomes restless and agitated. This is often called:',o:['Sundowning','Wandering','Delirium','Attention seeking'],a:0,why:'Sundowning is increased confusion or agitation in late afternoon and evening. Calm routines, good lighting, less noise and meaningful activity can help. Note patterns so the team can plan.'},
+{q:'Mr Jones says he needs to go home to collect the children from school. What do you do?',o:['Tell him firmly he lives here now','Lock the door','Join him in the feeling: "You\'re a caring dad. Tell me about them." Then gently offer a walk or a cup of tea','Tell him the children are grown up and argue the facts'],a:2,why:'This is about feelings, such as needing to care, feel useful or feel safe. Explore what he needs, then redirect gently. Arguing usually increases distress.'},
+{q:'Mr Jones has dementia. Which is true under the Mental Capacity Act 2005?',o:['He cannot make any decisions for himself','You must assume he has capacity unless it is shown he cannot make that particular decision at that time','His family make all his decisions','Staff decide what is best for him'],a:1,why:'Capacity is decision-specific and time-specific. A diagnosis of dementia does not on its own mean someone lacks capacity. Support him to make his own choices, for example by offering two clear options.'},
+{q:'Mr Jones is suddenly much more confused than yesterday and keeps dozing off. What should you think?',o:['It is just his dementia getting worse','He is tired; let him sleep','This could be delirium, for example from an infection, so report it to your senior today','Give him less to drink so he is not up at night'],a:2,why:'A sudden change is not "just dementia". Delirium can be caused by infection, dehydration, pain, constipation or medication, and needs prompt medical review.'}
+]},
+{id:'ds',art:'calm',rb:'#e3f1d8',place:'Garden room',topic:'Supporting someone in distress',client:'Tom',skin:'#c68a62',hair:'#3a2a1e',meter:true,qs:[
+{q:'Tom is shouting and throwing cushions in the garden room. Two other residents are nearby. What do you do first?',o:['Shout "Stop that now!" so he hears you','Ask a colleague to help the other residents somewhere calmer, and stand side-on at a safe distance','Grab his arm to stop him throwing','Go and get the manager and leave him alone'],a:1,d:[25,-20,35,15],why:'Make the situation safe for everyone first. Standing side-on and at a distance looks less threatening, keeps an exit clear for both of you, and gives Tom space.'},
+{q:'What do you say to Tom?',o:['"Calm down, you\'re being silly."','"Tom, I can see you\'re really upset. I\'m here. Shall we sit outside?" in a low, slow voice','"Why are you doing this? What\'s wrong? Do you want a drink? Is it the TV?"','Say nothing and wait'],a:1,d:[25,-25,15,5],why:'Few words, a calm low voice, naming the feeling and offering one simple choice help him feel heard. "Calm down" and rapid questions usually raise distress.'},
+{q:'Tom is starting to settle. What might have caused this?',o:['He is just a difficult person','An unmet need: pain, hunger, needing the toilet, noise, tiredness, or something he was told','Nothing, it is random','The other residents winding him up on purpose'],a:1,d:[15,-15,10,5],why:'Distressed behaviour is communication. Look for unmet needs and known triggers in his care plan or positive behaviour support (PBS) plan.'},
+{q:'When is it acceptable to physically restrain Tom?',o:['Whenever he refuses what staff ask','Only as a last resort, to prevent serious harm, if you are trained, it is in his plan where possible, and it is the least restrictive and proportionate option','Whenever it is quicker','Never, even to stop serious harm'],a:1,d:[10,-10,5,0],why:'Restrictive practice must be a last resort, proportionate, for the shortest time, by trained staff, and always recorded and reviewed. De-escalation comes first.'},
+{q:'Tom is calm now. What should happen next?',o:['Forget about it now it is over','Record what happened using an ABC chart (Antecedent, Behaviour, Consequence), report it, check on Tom and others, and have a debrief','Tell him off so he does not do it again','Write it up next week when you have time'],a:1,d:[10,-10,15,5],why:'Clear, prompt records help the team spot triggers and improve his support plan. Check everyone\'s wellbeing, including your own, and debrief with your senior.'},
+{q:'A cushion Tom threw hit another resident, who now has a cut on her head. What must you do?',o:['Nothing, it was an accident','Give first aid, stay with her, inform your senior, and follow your safeguarding procedure','Ask her not to mention it','Only tell her family if she asks'],a:1,d:[10,-5,15,10],why:'Make sure she is safe and treated. Harm between residents may be a safeguarding concern, so report it to your manager, who decides on referrals to the local authority and notifying CQC.'}
+]}
+];
+Object.assign(ART,{
+desk:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><rect x="20" y="46" width="120" height="8" rx="2" fill="#8d6e5a"/><rect x="26" y="54" width="8" height="28" fill="#6b4a3a"/><rect x="126" y="54" width="8" height="28" fill="#6b4a3a"/><rect x="50" y="14" width="50" height="32" rx="3" fill="#2f3a4f"/><rect x="54" y="18" width="42" height="22" fill="#9bd6ff"/><rect x="70" y="40" width="10" height="6" fill="#2f3a4f"/><rect x="108" y="32" width="22" height="14" fill="#f2cf6a"/><rect x="112" y="26" width="16" height="6" fill="#e8a33a"/><rect x="24" y="8" width="18" height="24" fill="#fff" stroke="#b9b2a5"/><line x1="27" y1="14" x2="39" y2="14" stroke="#b9b2a5"/><line x1="27" y1="19" x2="39" y2="19" stroke="#b9b2a5"/>',
+table:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><rect x="24" y="44" width="112" height="8" rx="3" fill="#a5743f"/><rect x="34" y="52" width="6" height="30" fill="#7a5230"/><rect x="120" y="52" width="6" height="30" fill="#7a5230"/><ellipse cx="62" cy="42" rx="16" ry="4" fill="#fff" stroke="#ccc"/><ellipse cx="62" cy="39" rx="9" ry="3" fill="#e8a33a"/><rect x="92" y="26" width="10" height="16" rx="2" fill="#bde3ff" stroke="#7fb6e0"/><rect x="108" y="30" width="12" height="12" rx="3" fill="#fff" stroke="#ccc"/><path d="M120 33 q6 3 0 6" stroke="#ccc" fill="none" stroke-width="2"/>',
+aed:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><rect x="40" y="10" width="54" height="62" rx="6" fill="#1d9a54"/><rect x="46" y="16" width="42" height="50" rx="4" fill="#fff"/><path d="M67 26 c-8 -10 -20 0 -10 10 l10 9 l10 -9 c10 -10 -2 -20 -10 -10z" fill="#d12d2d"/><path d="M62 34 l4 -6 l-1 6 h4 l-5 8 l1 -6z" fill="#fff"/><rect x="104" y="40" width="36" height="40" rx="4" fill="#fff" stroke="#c9d3dc" stroke-width="2"/><rect x="110" y="48" width="24" height="4" fill="#d12d2d"/><rect x="120" y="42" width="4" height="16" fill="#d12d2d"/>',
+sofa:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><rect x="20" y="44" width="90" height="34" rx="10" fill="#4f7fb8"/><rect x="26" y="32" width="78" height="26" rx="10" fill="#6b9bd2"/><rect x="14" y="52" width="16" height="26" rx="6" fill="#3f6a9e"/><rect x="100" y="52" width="16" height="26" rx="6" fill="#3f6a9e"/><rect x="40" y="38" width="20" height="14" rx="4" fill="#f2cf6a"/><rect x="124" y="54" width="22" height="26" fill="#8d6e5a"/><path d="M128 54 q-2 -20 7 -24 q9 4 7 24z" fill="#4f9a4a"/><rect x="36" y="6" width="40" height="20" fill="#fff" stroke="#6b4a3a" stroke-width="2"/><path d="M40 22 l10 -10 l8 7 l6 -5 l8 8z" fill="#9bd6ff"/>',
+car:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.15)"/><path d="M20 62 q4 -22 30 -24 h44 q20 2 34 22 l10 4 v14 h-118z" fill="#2c7fb8"/><path d="M52 42 h38 q14 2 24 18 h-70z" fill="#cfe8f5"/><line x1="76" y1="42" x2="76" y2="60" stroke="#2c7fb8" stroke-width="4"/><circle cx="44" cy="78" r="10" fill="#2a2a2a"/><circle cx="44" cy="78" r="4" fill="#aaa"/><circle cx="118" cy="78" r="10" fill="#2a2a2a"/><circle cx="118" cy="78" r="4" fill="#aaa"/><rect x="132" y="64" width="8" height="5" fill="#ffd34d"/>',
+fridge:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><rect x="20" y="8" width="46" height="74" rx="4" fill="#eef2f5" stroke="#b7c2cc" stroke-width="2"/><line x1="20" y1="34" x2="66" y2="34" stroke="#b7c2cc" stroke-width="2"/><rect x="58" y="16" width="3" height="12" fill="#8b95a5"/><rect x="58" y="40" width="3" height="18" fill="#8b95a5"/><rect x="28" y="42" width="16" height="10" rx="2" fill="#fff" stroke="#d12d2d"/><text x="36" y="50" font-size="7" text-anchor="middle" fill="#d12d2d" font-family="sans-serif">5°</text><rect x="74" y="48" width="74" height="34" fill="#8d6e5a"/><rect x="74" y="44" width="74" height="6" fill="#cfc6bd"/><rect x="88" y="30" width="26" height="14" rx="3" fill="#59606b"/><rect x="122" y="34" width="12" height="10" rx="2" fill="#f2cf6a"/>'
+});
+
+const NEW=[
+{id:'fn',set:'ch',cc:'Standard 8',art:'table',rb:'#fde2c4',place:'Dining room',topic:'Fluids and nutrition',client:'Mrs Ali',skin:'#9b6a48',hair:'#2a2a2a',qs:[
+{q:"Mrs Ali's care plan says IDDSI Level 4 (pureed) food from her speech and language therapist. A visitor offers her a biscuit. What do you do?",o:["Let her have it, as it is only one","Explain kindly that biscuits are not safe for her, and offer a snack that matches her texture level","Break the biscuit into small pieces first","Dip it in tea to soften it"],a:1,why:"IDDSI levels (0 to 7) set safe textures for people with swallowing difficulties (dysphagia). The wrong texture can cause choking or food going into the lungs (aspiration). Follow the speech and language therapist's plan every time."},
+{q:"While eating, Mr Ward coughs and his voice sounds wet and gurgly. What could this mean?",o:["He is enjoying his meal","Food or drink may be going into his airway, so stop, keep him upright and report it","He needs a bigger spoon","Nothing; carry on feeding"],a:1,why:"Coughing, a wet voice, watery eyes or frequent chest infections can be signs of dysphagia. Stop, keep him upright, and report so he can be referred to speech and language therapy."},
+{q:"What is the safest position for someone eating?",o:["Lying back in bed","Sitting upright, as near 90 degrees as possible, and staying upright for about 30 minutes afterwards","Slumped in a low armchair","Any position they like"],a:1,why:"Sitting upright with the chin slightly down helps swallowing and reduces the risk of aspiration. Sit at eye level when supporting someone to eat, and go at their pace."},
+{q:"Which of these is a sign of dehydration?",o:["Pale straw-coloured urine","Dark urine, dry mouth, new confusion, headaches or constipation","Feeling hungry","Wanting to go for a walk"],a:1,why:"Older people often feel less thirsty. Offer drinks often, help people who need it, and report signs of dehydration, which can cause falls, infections and confusion."},
+{q:"How should you fill in a food and fluid chart?",o:["Write what you offered","Record what the person actually ate or drank, straight away, in the units used","Fill it in at the end of the shift from memory","Only record meals they finished"],a:1,why:"Charts are used to spot weight loss and dehydration. Recording what was offered rather than taken hides a problem. Report unplanned weight loss or low intake to your senior."}
+]},
+{id:'pc',set:'ch',cc:'Clinical skill',art:'bed',rb:'#e9dcf5',place:'Bedroom 7',topic:'Pressure area care',client:'Mr Evans',skin:'#efc29c',hair:'#cfcfcf',qs:[
+{q:"Pressure ulcer prevention is often remembered as SSKIN. What does it stand for?",o:["Surface, Skin inspection, Keep moving, Incontinence and moisture, Nutrition and hydration","Sit, Stand, Kneel, Inspect, Notify","Skin, Soap, Knees, Itching, Nails","Support, Sleep, Keep warm, Ice, Nursing"],a:0,why:"SSKIN (or aSSKINg, which adds assessment and giving information) covers the main ways to prevent pressure damage. Each part is in the person's plan."},
+{q:"You find a red patch on Mr Evans's heel. When you press it gently, it stays red. What do you do?",o:["Rub it with cream to get the blood flowing","Ignore it unless it breaks","Take the pressure off it, report it to your senior or the district nurse today, and record it","Put a plaster on it"],a:2,why:"Redness that does not fade when pressed (non-blanching) can be an early pressure ulcer. Act the same day. Never massage red areas, as this damages the tissue underneath."},
+{q:"How might early pressure damage look on darker skin?",o:["It always looks bright red","It cannot happen on darker skin","There may be no redness; look for purple or blue patches, heat, swelling, hardness or pain","It looks the same as a bruise and can be ignored"],a:2,why:"Redness can be hard to see on darker skin tones. Check for colour change compared with nearby skin, temperature, firmness and what the person tells you."},
+{q:"Mr Evans's plan says reposition every 3 hours. It is busy. What do you do?",o:["Skip a turn and catch up later","Reposition him on time using the equipment in his plan, and record it on his chart","Ask him to move himself","Raise the head of the bed instead"],a:1,why:"Regular repositioning relieves pressure. Use slide sheets so you do not drag skin (shear), and record every turn so the team can see it was done."},
+{q:"His pressure-relieving mattress is alarming and feels flat. What should you do?",o:["Switch the alarm off","Check it is plugged in and on the right setting, and report it straight away","Leave it until maintenance visits","Put a pillow under him"],a:1,why:"A failed mattress puts him at risk quickly. Do the simple checks, report it at once, and follow your procedure for a replacement."}
+]},
+{id:'el',set:'ch',cc:'Specialist',art:'bed',rb:'#f6e6ee',place:'Rose room',topic:'End of life care',client:'Mrs Green',skin:'#f1c9a5',hair:'#ececec',qs:[
+{q:"Mrs Green has a DNACPR decision in her records. What does it mean?",o:["Stop all care and treatment","CPR will not be attempted if her heart stops; all other care, comfort and treatment continue","Do not call the GP","Do not give her food or drink"],a:1,why:"A DNACPR decision (often recorded on a ReSPECT form) is only about CPR. She still gets full care, pain relief, comfort and any other treatment that is right for her."},
+{q:"Mrs Green is no longer eating or drinking much and her mouth is dry. What helps most?",o:["Encouraging her to finish a full meal","Frequent, gentle mouth care and lip balm to keep her comfortable","Nothing, as it does not matter now","Waking her for drinks every hour"],a:1,why:"In the last days, people often eat and drink very little. Mouth care is one of the most important comforts you can give."},
+{q:"Her breathing has become noisy and irregular, and her hands feel cool. What should you do?",o:["Call 999 for CPR","Tell your senior, as these can be signs that death is near, and stay with her and her family to give comfort","Sit her up and give her water","Leave her to rest alone"],a:1,why:"Changes in breathing, cool hands and feet, and more sleep are common in the last hours or days. Report them so the nurse or GP can review comfort medicines and the family can be told."},
+{q:"Mrs Green seems not to respond. Should you still talk to her?",o:["No, she cannot hear you","Yes; hearing is thought to be one of the last senses to go, so speak kindly and explain what you are doing","Only if her family are there","Only to say goodbye"],a:1,why:"Keep talking gently, say your name, and explain any care. Families can be encouraged to talk to her too."},
+{q:"Where would you find what Mrs Green wanted at the end of her life, such as where to be and who to have with her?",o:["Her advance care plan","The menu","The fire log","Her bank statement"],a:0,why:"An advance care plan records wishes, preferences and any advance decision to refuse treatment. Respecting them is a central part of good end of life care."}
+]},
+{id:'bl',set:'ch',cc:'Standard 12',art:'aed',rb:'#d8f0e1',place:'Reception',topic:'Basic life support and first aid',client:'Mr Smith',skin:'#d9a47c',hair:'#555',qs:[
+{q:"A visitor collapses in reception. He does not respond and is not breathing normally. What do you do?",o:["Put him in the recovery position and wait","Call 999 (on speaker), start chest compressions, and send someone for the defibrillator (AED)","Give him water","Go to find a nurse first"],a:1,why:"If someone is unresponsive and not breathing normally, call 999 and start CPR straight away. Occasional gasps are not normal breathing."},
+{q:"How should you do chest compressions on an adult?",o:["Slowly, about 60 a minute","In the centre of the chest, 5 to 6 cm deep, at 100 to 120 a minute","On the left side over the heart, gently","Only on the stomach"],a:1,why:"Push hard and fast in the centre of the chest, letting it come back up fully. If trained, give 30 compressions to 2 rescue breaths; otherwise hands-only CPR is fine."},
+{q:"The defibrillator (AED) arrives. Who can use it?",o:["Only doctors","Only paramedics","Anyone: switch it on and follow the spoken instructions","Only staff with a certificate"],a:2,why:"Public AEDs are designed for anyone to use. They will only shock if it is needed. Keep doing CPR except when the AED tells you to stand clear."},
+{t:'seq',q:"An adult is choking and cannot cough, speak or breathe. Put the steps in order.",items:["Encourage them to cough","Up to 5 back blows","Up to 5 abdominal thrusts","Repeat back blows and thrusts","Call 999 if not cleared"],why:"If coughing does not work, give up to 5 sharp back blows between the shoulder blades, then up to 5 abdominal thrusts. Anyone given abdominal thrusts needs to be checked by a doctor afterwards. If they become unresponsive, call 999 and start CPR."},
+{q:"Someone is unconscious but breathing normally. What do you do?",o:["Start CPR","Put them in the recovery position, call for help, and keep checking their breathing","Sit them up in a chair","Leave them to sleep it off"],a:1,why:"The recovery position keeps the airway open. Keep checking breathing; if it stops or becomes abnormal, start CPR."}
+]},
+{id:'sg',set:'ch',cc:'Standards 10 and 11',art:'desk',rb:'#ffe7b3',place:'Manager\'s office',topic:'Safeguarding adults and children',client:'Mrs Clarke',skin:'#efc29c',hair:'#a07a5a',qs:[
+{q:"Mrs Clarke tells you her son takes her pension money, and asks you to keep it a secret. What do you do?",o:["Promise to keep it secret so she trusts you","Listen calmly, tell her you need to share it with people who can help, report it to your manager straight away, and write down her own words","Confront her son when he visits","Ask her lots of questions to find out the full story"],a:1,why:"Never promise secrecy. Listen, reassure, don't investigate yourself, and report it in line with your safeguarding procedure. Financial abuse is one of the types of abuse in the Care Act 2014."},
+{q:"Which of these is not a type of abuse recognised under the Care Act 2014?",o:["Self-neglect","Organisational abuse","Modern slavery","Disagreeing with a care decision"],a:3,why:"The Care Act guidance lists physical, domestic, sexual, psychological, financial or material, modern slavery, discriminatory, organisational, neglect and acts of omission, and self-neglect."},
+{q:"You see fingertip-shaped bruises on a resident's upper arm. Nobody has recorded a fall. What do you do?",o:["Nothing, as older people bruise easily","Report it to your senior now, and record what you saw, using a body map if your service uses them","Ask staff one by one who did it","Cover the bruises so the family isn't upset"],a:1,why:"Unexplained bruising, especially in a pattern, must be reported. Record facts, not guesses. Investigation is for the right people, not you."},
+{q:"You reported a concern about a colleague, but your manager did nothing. What can you do?",o:["Let it go","Raise it higher in your organisation, or go to the local authority safeguarding team or CQC; whistleblowers are protected by law","Post about it on social media","Deal with the colleague yourself"],a:1,why:"Whistleblowing in the public interest is protected under the Public Interest Disclosure Act 1998. Your duty is to the people you support."},
+{q:"A resident's visiting grandchild, aged 9, tells you someone at home hits them. What do you do?",o:["Nothing; you work with adults, not children","Listen, don't promise secrecy, report it to your manager or safeguarding lead straight away, and call 999 if the child is in immediate danger","Ask the parents about it","Tell the child they must be mistaken"],a:1,why:"Everyone has a duty to report concerns about children. Your safeguarding lead will contact children's social care. The Care Certificate now has a separate standard for safeguarding children."}
+]},
+
+{id:'dc',set:'sl',cc:'Standards 1, 2 and 3',art:'desk',rb:'#dfe9f7',place:'Staff office',topic:'Your role and duty of care',client:'Daniel',skin:'#c68a62',hair:'#2a1e16',qs:[
+{q:"What does duty of care mean for a support worker?",o:["Doing whatever the person asks","A legal duty to act in the person's best interests and not cause harm through what you do or fail to do","Keeping people safe by stopping them taking any risks","Following your manager whatever happens"],a:1,why:"Duty of care means acting with reasonable care and skill. It sits alongside people's rights, so you balance keeping people safe with respecting their choices."},
+{q:"Daniel has a learning disability and the capacity to decide. He wants to go to the pub with friends on his own. What do you do?",o:["Say no, as it is too risky","Talk the risks through with him, agree ways to make it safer, record it, and support his choice","Go with him without asking","Tell his mum so she can stop him"],a:1,why:"Positive risk-taking supports independence. If he has capacity, it is his decision. Your role is to help him make an informed choice and plan to reduce the risks."},
+{q:"A senior asks you to give an insulin injection. You have not been trained. What do you do?",o:["Do it carefully, following the leaflet","Explain that you are not trained or signed off for it, and ask who can do it","Ask the tenant to show you how","Skip it this time"],a:1,why:"Only do tasks you are trained and assessed as competent for. Saying so protects the person and you."},
+{q:"A tenant says they are unhappy with how their support is going. What should you do?",o:["Tell them it is fine","Listen, take it seriously, explain how to complain, and pass it on to your manager","Tell them to talk to someone else","Get defensive about your team"],a:1,why:"Everyone has the right to complain. Complaints help the service improve, and handling them well is part of your role."},
+{q:"What is supervision for?",o:["Only for when you are in trouble","Regular time with your manager to reflect on your practice, wellbeing and development","A chance to complain about colleagues","Something only new staff need"],a:1,why:"Supervision and appraisal support your personal development (Care Certificate standard 2). Come with questions, reflect on what went well and what you would do differently."}
+]},
+{id:'pd',set:'sl',cc:'Standards 4, 5 and 7',art:'sofa',rb:'#fbe0d4',place:'Flat 1',topic:'Person-centred care, equality and dignity',client:'Aisha',skin:'#8a5a3c',hair:'#1e1e1e',qs:[
+{q:"You have a key to Aisha's flat. How should you enter?",o:["Let yourself in, as you're expected","Knock or ring, and wait to be invited in, as it is her home","Come in quietly so you don't disturb her","Ask the neighbour to let you in"],a:1,why:"In supported living, people hold their own tenancy. You are a guest in their home. Only enter without being invited if the support plan says so or there is an emergency."},
+{q:"Aisha would prefer a female worker for personal care. What should happen?",o:["She takes whoever is on shift","Her preference is respected, recorded in her plan and arranged wherever possible","She is told it is not possible","Only if she pays extra"],a:1,why:"Respecting gender preferences for intimate care is part of dignity and person-centred care, and may relate to her faith, culture or past experiences."},
+{q:"Which of these is a protected characteristic under the Equality Act 2010?",o:["Football team","Religion or belief","Job title","Favourite food"],a:1,why:"The nine protected characteristics are age, disability, gender reassignment, marriage and civil partnership, pregnancy and maternity, race, religion or belief, sex, and sexual orientation."},
+{q:"You hear a colleague mocking a tenant's accent. What do you do?",o:["Laugh along to fit in","Challenge it calmly if safe to do so, and report it","Ignore it","Tell the tenant not to mind"],a:1,why:"Discrimination harms people and is against the law and your code of conduct. Challenging it and reporting it are part of promoting equality."},
+{q:"Which approach is most person-centred at breakfast?",o:["Make what is easiest","Ask Aisha what she would like and support her to make it herself as much as she can","Give her what she had yesterday","Let her mum decide"],a:1,why:"Person-centred care means choice, control and independence. Doing with, not doing for, helps people keep and build skills."}
+]},
+{id:'ci',set:'sl',cc:'Standards 6 and 14',art:'desk',rb:'#e2f2f9',place:'Flat 2',topic:'Communication and handling information',client:'Kev',skin:'#e2b48c',hair:'#8a5a3c',qs:[
+{q:"Kev is Deaf and uses British Sign Language (BSL). He has a hospital appointment. What should happen?",o:["His brother can interpret","Book a qualified BSL interpreter","Write everything down for him","Speak loudly and slowly"],a:1,why:"BSL is a language in its own right, and written English may be his second language. Family should not be used for health conversations. Face him, use good lighting and get his attention before speaking."},
+{q:"Which daily record entry is best?",o:["Kev was in a mood all day","Kev was difficult","10:15. Kev signed that he did not want lunch. Offered a sandwich at 13:00, which he ate. J. Patel","Fine, nothing to report"],a:2,why:"Good records are factual, timed, signed and free of opinion or labels. Write as if the person will read it, because they have the right to."},
+{q:"Kev's neighbour asks you how he is getting on since his illness. What do you say?",o:["Tell them, as they care about him","Politely say you can't discuss anyone you support","Give a general update","Tell them to ask his family"],a:1,why:"Personal information is confidential under data protection law (UK GDPR). Share only on a need-to-know basis, with consent, or where there is a safeguarding risk."},
+{q:"You want to send a photo of Kev's new wheelchair to the team. How?",o:["From your own phone on a WhatsApp group","Only with his consent and through your organisation's approved system","Post it on social media","It doesn't matter as it's only a wheelchair"],a:1,why:"Use approved, secure systems for any information about people you support, and get consent. Personal phones and apps can put data at risk."},
+{q:"You step away from the office laptop with Kev's records open. What should you do?",o:["Nothing, you will be back soon","Lock the screen every time you leave it","Ask a tenant to keep an eye on it","Turn the screen to face the wall"],a:1,why:"Lock screens, never share passwords, and keep paper records locked away. Handling information safely is Care Certificate standard 14."},
+{q:"You make a mistake in Kev's paper daily notes. How do you correct it?",o:["Use correction fluid","Scribble it out so it can't be read","Draw a single line through it so it can still be read, then add your initials, the date and the time, and write the correct entry","Tear out the page"],a:2,why:"Records are legal documents. Anyone reading them must be able to see what was changed, when and by whom."},
+{q:"You forgot to write up something that happened at 14:00. It is now 18:00. What do you do?",o:["Squeeze it in above the 15:00 entry","Write it now as a late entry, clearly marked with the current time and the time it refers to","Leave it out","Ask a colleague to write it for you"],a:1,why:"Late entries are fine if they are clearly marked and honest. Never squeeze notes in or write for someone else."},
+{q:"Which entry is clearest for someone reading it later?",o:["Pt c/o SOB, NFA","Kev said he felt short of breath at 15:10. Breathing looked fast. Told senior Ali Khan at 15:12, who called the GP.","Kev not well","SOB, GP"],a:1,why:"Avoid unclear abbreviations and jargon. Write so that the person, their family or a new worker could understand it."},
+{q:"Kev asks to see what has been written about him. What is right?",o:["He can't, records belong to staff","He has the right to see his records; tell your manager, who will follow the process for his request","Only his family can see them","Show him a summary you write yourself"],a:1,why:"Under UK GDPR, people have the right to access information held about them. Write every record as if the person will read it."}
+]},
+{id:'ld',set:'sl',cc:'Standard 16',art:'sofa',rb:'#f3e7c9',place:'Flat 3',topic:'Learning disability',client:'Jade',skin:'#f1c9a5',hair:'#c07a3a',qs:[
+{q:"What is a learning disability?",o:["A mental illness that can be cured","Reduced ability to understand new or complex information and learn skills, which started before adulthood and lasts throughout life","The same as dyslexia","Something people grow out of"],a:1,why:"A learning disability is lifelong and affects how a person learns and copes with everyday tasks. It is different from a mental illness and from specific learning difficulties such as dyslexia."},
+{q:"Jade keeps rubbing her ear and has been shouting more than usual. What could be happening?",o:["It is just her learning disability","She may be in pain, for example from an ear infection, so record it and get her checked","She wants attention","She is bored"],a:1,why:"Assuming changes are part of someone's disability is called diagnostic overshadowing, and it has led to avoidable deaths. Look for pain and illness first."},
+{q:"Which is a reasonable adjustment for Jade's GP appointment?",o:["A longer appointment, easy read information and the first slot of the day if waiting is hard","Sending her alone","Discussing everything with staff instead of her","Rushing so she doesn't get anxious"],a:0,why:"Services have a legal duty under the Equality Act 2010 to make reasonable adjustments. People on the GP learning disability register aged 14 and over are entitled to an annual health check."},
+{q:"Jade is going to hospital. What should go with her?",o:["Nothing; the hospital will ask","Her hospital passport, which explains how she communicates, what she likes and how to support her","A list of her bad habits","Only her medication"],a:1,why:"A hospital passport helps staff who don't know her give safe, person-centred care."},
+{q:"What is STOMP?",o:["A dance class","A campaign to stop the over-medication of people with a learning disability, autism or both with psychotropic medicines","A fire drill","A type of support plan"],a:1,why:"STOMP aims to make sure medicines like antipsychotics are only used for the right reasons. Report any concerns about side effects or medicines being used to manage behaviour."}
+]},
+{id:'mn',set:'sl',cc:'Standard 9',art:'sofa',rb:'#dde3f6',place:'Flat 4',topic:'Mental health',client:'Lee',skin:'#d9a47c',hair:'#3a2a1e',qs:[
+{q:"Lee says, \"Everyone would be better off without me.\" What do you do?",o:["Change the subject to cheer him up","Ask him directly if he is thinking about suicide, listen, stay with him, and get help from your senior and his crisis plan; call 999 if he is in immediate danger","Tell him not to be silly","Promise not to tell anyone"],a:1,why:"Asking directly about suicide does not put the idea in someone's head; it can be a relief. Never promise secrecy. Samaritans are free to call on 116 123, any time."},
+{q:"Which could be signs that Lee's mental health is getting worse?",o:["Withdrawing from friends, sleeping much more or less, losing interest in things he enjoys","Going out with friends","Eating his usual meals","Cleaning his flat"],a:0,why:"Notice and record changes in mood, sleep, appetite, self-care and activity, and report them. Early support can prevent a crisis."},
+{q:"Lee tells you he can hear voices telling him he is useless. How do you respond?",o:["Tell him the voices aren't real","Agree with what the voices say","Accept it is real for him, focus on how he is feeling, and follow his care plan","Laugh it off"],a:2,why:"Arguing or agreeing doesn't help. Acknowledge his experience, show you are listening, help him feel safe, and report any change."},
+{q:"You find Lee has cut his arm. What do you do?",o:["Tell him off","Stay calm and non-judgemental, give first aid, get medical help if needed, and report it","Remove everything sharp from his flat without asking","Ignore it to avoid embarrassment"],a:1,why:"Self-harm is often a way of coping with very difficult feelings. A calm, caring response matters. Report it so his plan can be reviewed."},
+{q:"Which is the most respectful language?",o:["\"He's a schizo\"","\"He's mental\"","\"He is living with schizophrenia\"","\"He's a psycho\""],a:2,why:"Person-first, respectful language reduces stigma. Use the words people prefer for themselves."}
+]},
+{id:'ep',set:'sl',cc:'Specialist',art:'sofa',rb:'#e6f3d9',place:'Flat 5',topic:'Epilepsy',client:'Ryan',skin:'#efc29c',hair:'#6a4a2a',qs:[
+{q:"Ryan has a tonic-clonic seizure in the lounge. What should you do?",o:["Hold him down to stop the jerking","Put something in his mouth so he doesn't bite his tongue","Note the time, move hard objects away, cushion his head and stay with him","Pour water on his face"],a:2,why:"Never restrain someone or put anything in their mouth. Protect them from injury, time the seizure and stay with them."},
+{q:"The jerking stops. What next?",o:["Get him up and walking","Put him in the recovery position, check his breathing, reassure him and let him rest","Give him a drink straight away","Leave him alone to sleep"],a:1,why:"After a seizure, people are often confused and very tired. Stay with him until he has fully recovered."},
+{q:"When should you call 999?",o:["Never","If a seizure lasts 5 minutes or more (or longer than is usual for him), seizures follow one another without recovery, he is injured or has trouble breathing, or as his plan says","Only if he asks","After every seizure"],a:1,why:"Follow his epilepsy care plan. Some people have emergency rescue medicine, such as buccal midazolam, which only trained staff should give, as the plan says."},
+{q:"What should you record after a seizure?",o:["Just the date","The time, how long it lasted, what happened before, during and after, and any injury","Only whether he was upset","Nothing if he is fine"],a:1,why:"A clear seizure record helps his doctor or epilepsy nurse adjust his treatment."},
+{q:"Ryan wants a bath. His seizures are not well controlled. What is safest?",o:["A deep bath with the door locked","Follow his risk assessment, for example a shower instead of a bath, and support or checks as agreed","Tell him he can't wash","Fill the bath and leave"],a:1,why:"People can drown in very little water during a seizure. Balance privacy and safety using his agreed plan."}
+]},
+
+{id:'lw',set:'dc',cc:'Home care',art:'car',rb:'#dbeaf7',place:'On the road',topic:'Lone working and home visits',client:'Mrs Hughes',skin:'#f1c9a5',hair:'#d0d0d0',qs:[
+{q:"You arrive at Mrs Hughes's house. She is expecting you but doesn't answer. What do you do?",o:["Leave a note and go to your next call","Follow the no-response procedure: knock and call out, phone her, look through windows if safe, and call the office straight away","Assume she has gone out","Break in"],a:1,why:"A person not answering could be on the floor or unwell. The office will contact family or emergency services. Never just leave."},
+{q:"What is the right way to handle a key safe code?",o:["Write it on your rota with the address","Keep it confidential and never share it or write it next to the address","Tell other clients so they can help","Leave the key in the door"],a:1,why:"A key safe code gives access to someone's home. Treat it like a password."},
+{q:"You arrive and a relative is drunk and shouting at you. What do you do?",o:["Stay and finish the call anyway","Leave if you feel unsafe, get somewhere safe, and contact your office","Shout back","Lock yourself in the bathroom"],a:1,why:"Your safety comes first. Use your lone working procedure and check-in system. The office can plan how to support Mrs Hughes safely."},
+{q:"Mrs Hughes asks you to draw out £50 and gives you her bank card and PIN. What do you do?",o:["Take them, as she trusts you","Don't take her PIN; follow her support plan and your finance policy, and talk to the office","Use your own money and get her to pay you back","Ask a neighbour to go"],a:1,why:"Handling someone's money must follow agreed procedures, with receipts and records. Never take PINs, borrow, lend or accept money."},
+{q:"You find Mrs Hughes on the floor. What should you do?",o:["Lift her back into her chair","Don't lift her; check for injury, make her comfortable and warm, and call 999 or the office as your procedure says","Leave her and call later","Ask her to try to get up by herself straight away"],a:1,why:"Lifting someone from the floor without checking for injury and the right equipment can hurt you both. Stay with her until help arrives, and record what happened."}
+]},
+{id:'st',set:'dc',cc:'Clinical skill',art:'bath',rb:'#d5f0ee',place:'No. 3 bathroom',topic:'Stoma care',client:'Mr Shah',skin:'#8a5a3c',hair:'#3a3a3a',qs:[
+{q:"Which type of stoma passes urine?",o:["Colostomy","Ileostomy","Urostomy","All of them"],a:2,why:"A colostomy is formed from the large bowel and an ileostomy from the small bowel; both pass faeces. A urostomy passes urine."},
+{q:"What does a healthy stoma usually look like?",o:["Pink or red, moist and shiny, like the inside of your mouth","Dark purple or black","Pale and dry","Grey"],a:0,why:"Report straight away if the stoma turns dark red, purple, black or very pale, swells, bleeds a lot, or pulls in. These need urgent advice from the stoma nurse or GP."},
+{q:"When should a drainable stoma bag be emptied?",o:["When it is completely full","When it is about a third to half full","Once a day","Only at night"],a:1,why:"A full bag is heavy, can pull off and leak, and can damage the skin."},
+{t:'seq',q:"Put the steps for changing Mr Shah's stoma bag in order.",items:["Wash hands and put on gloves","Gently peel off the old bag","Clean with warm water","Dry the skin thoroughly","Check stoma and skin","Fit new bag cut to size","Dispose of waste and record"],why:"Use warm water and soft wipes or gauze, not cotton wool, which leaves fibres. Cut the bag to fit closely around the stoma so output doesn't sit on the skin, and follow his stoma nurse's plan."},
+{q:"Mr Shah's ileostomy output is very watery and more than usual, and he feels dizzy. What do you do?",o:["Give him less to drink","Report it promptly to your office and his stoma nurse or GP, as he may be getting dehydrated","Wait and see","Change his bag less often"],a:1,why:"High output from an ileostomy can quickly cause dehydration. He may need advice on fluids and medicine."}
+]},
+{id:'ca',set:'dc',cc:'Clinical skill',art:'bed',rb:'#efe6d8',place:'No. 5 bedroom',topic:'Catheter care',client:'Mr Wood',skin:'#efc29c',hair:'#b0b0b0',qs:[
+{q:"Where should the catheter drainage bag be kept?",o:["Above the bladder","Below the level of the bladder, not touching the floor","On his lap","It doesn't matter"],a:1,why:"Keeping the bag below the bladder stops urine flowing back, which can cause infection."},
+{q:"At night, how should the night bag be attached?",o:["Disconnect the leg bag and connect the night bag to the catheter","Connect the night bag to the outlet of the leg bag, keeping the system closed","Remove the leg bag altogether","Use no bag overnight"],a:1,why:"Breaking the closed system lets germs in. Link the night bag to the leg bag, and follow your policy on how often bags are changed."},
+{q:"Which could be a sign of a catheter infection?",o:["Clear, pale urine","Cloudy or smelly urine, fever, new confusion, pain or blood","Being hungry","Sleeping well"],a:1,why:"Report signs of infection promptly. In older people, new confusion may be the first sign."},
+{q:"No urine has drained for two hours and Mr Wood has pain in his lower tummy. What do you do?",o:["Wait until the next visit","Check for kinks and that the bag is below the bladder; if there is still nothing, get urgent advice from the district nurse or NHS 111","Pull the catheter out","Give him more tea and leave"],a:1,why:"A blocked catheter can be painful and dangerous. Do the simple checks and then get urgent help."},
+{q:"How should the catheter area be cleaned?",o:["With antiseptic cream several times a day","Daily with mild soap and water, washing away from the body, after hand hygiene","Only when he has a bath","With a dry towel"],a:1,why:"Gentle daily washing keeps the area clean. Always clean your hands and wear gloves before handling a catheter or bag."}
+]},
+{id:'db',set:'dc',cc:'Clinical skill',art:'fridge',rb:'#fff0c2',place:'No. 7 kitchen',topic:'Diabetes',client:'Mrs Kaur',skin:'#a8714f',hair:'#1e1e1e',qs:[
+{q:"Mrs Kaur is shaky, sweaty and confused. She has diabetes. What might this be?",o:["A hypo (blood glucose below 4 mmol/L)","Hunger only","A cold","Tiredness"],a:0,why:"Hypoglycaemia (low blood glucose) can come on fast. Other signs are hunger, irritability, blurred vision and pale skin."},
+{q:"She can swallow safely. How do you treat the hypo?",o:["Give her a sugar-free drink","Give fast-acting sugar as in her plan (such as glucose tablets or a small glass of non-diet juice), recheck after 10 to 15 minutes, then a starchy snack","Let her sleep it off","Give her insulin"],a:1,why:"Fast-acting sugar raises glucose quickly. Repeat if she is still below 4 mmol/L. Follow her diabetes plan and report every hypo."},
+{q:"Mrs Kaur becomes unconscious. What do you do?",o:["Put sugar in her mouth","Call 999, put her in the recovery position and give nothing by mouth","Give her a drink","Wait 15 minutes"],a:1,why:"An unconscious person can choke on anything put in their mouth. Call 999 straight away."},
+{q:"Why are feet so important in diabetes?",o:["They aren't","Diabetes can reduce feeling and blood flow, so small cuts can become serious; check feet and report any changes","Feet get cold","Shoes are hard to buy"],a:1,why:"Report cuts, colour changes or swelling. Don't cut toenails unless trained and it is in the plan; a podiatrist usually does this."},
+{q:"Which could be signs of high blood glucose (hyperglycaemia)?",o:["Very thirsty, passing urine a lot, very tired","Shaking and sweating","Feeling cold","Sneezing"],a:0,why:"Report these signs. High blood glucose over time causes damage, and very high levels can make someone seriously ill."}
+]},
+{id:'fh',set:'dc',cc:'Food safety',art:'fridge',rb:'#ffe6dc',place:'No. 9 kitchen',topic:'Food hygiene',client:'Mr Price',skin:'#e7b98f',hair:'#9a9a9a',qs:[
+{q:"What temperature should a fridge be?",o:["5°C or below","10°C","15°C","Room temperature"],a:0,why:"Keeping a fridge at 5°C or below slows bacteria growth. If you think Mr Price's fridge isn't working, tell him and report it."},
+{q:"Where should raw meat go in the fridge?",o:["Top shelf","Bottom shelf, covered","Next to the milk","Door"],a:1,why:"Storing raw meat at the bottom stops juices dripping onto ready-to-eat food (cross-contamination)."},
+{q:"What is the difference between 'use by' and 'best before'?",o:["They mean the same","'Use by' is about safety; don't eat food after it. 'Best before' is about quality","'Best before' is about safety","Neither matters"],a:1,why:"Food past its use-by date can make people ill even if it looks and smells fine. Talk to Mr Price about out-of-date food, and report concerns about self-neglect."},
+{q:"How do you know reheated food is safe?",o:["It is warm on top","It is steaming hot all the way through (75°C in the centre if you have a probe)","It has been in the microwave for a minute","It smells good"],a:1,why:"Reheat food only once, until it is steaming hot throughout."},
+{q:"Which are the 4 Cs of food hygiene?",o:["Cleaning, cooking, chilling, cross-contamination","Cups, cutlery, cooker, cupboard","Cook, cut, carry, clear","Cold, cool, crisp, clean"],a:0,why:"The 4 Cs, from the Food Standards Agency, help prevent food poisoning. Wash your hands before handling food and after touching raw meat."}
+]},
+{id:'hs',set:'dc',cc:'Standard 13',art:'sofa',rb:'#e9eef2',place:'No. 11 living room',topic:'Health and safety',client:'Mr Lewis',skin:'#c68a62',hair:'#4a4a4a',qs:[
+{q:"You need to clean the bathroom. What does COSHH tell you?",o:["Mix bleach with other cleaners for a stronger clean","Use and store chemicals as instructed, in their original containers, with the right PPE, and never mix them","Pour chemicals into drinks bottles","Use as much as possible"],a:1,why:"COSHH (Control of Substances Hazardous to Health) protects people from harmful substances. Mixing bleach with some other cleaners releases toxic gas."},
+{q:"Under the Health and Safety at Work Act 1974, what is your duty as an employee?",o:["None; it is all the employer's job","Take reasonable care of yourself and others, cooperate with your employer, and use equipment as you were trained","Only report accidents that hurt you","Fix any broken equipment yourself"],a:1,why:"Employers and employees both have duties. Report hazards, accidents and near misses."},
+{q:"What is RIDDOR?",o:["A type of hoist","The law that says certain serious injuries, diseases and dangerous occurrences must be reported to the Health and Safety Executive","A fire drill","A cleaning product"],a:1,why:"Your employer makes RIDDOR reports, so tell them about any accident or incident and record it."},
+{q:"Mr Lewis has cables trailing across his living room. What should you do?",o:["Move all his furniture","Talk to him about the trip risk, agree what he'd like to do, and report it so it can be risk assessed","Cut the cables","Ignore it, as it is his home"],a:1,why:"It is his home and his choice, but you have a duty to point out risks and report them so they can be managed with him."},
+{q:"You get a needlestick injury from a used needle. What do you do first?",o:["Suck the wound","Encourage it to bleed, wash it with soap and running water, don't scrub, then report it and get urgent medical advice","Put a plaster on and carry on","Wait to see if it gets infected"],a:1,why:"Needlestick injuries need urgent advice from occupational health or A&E, as treatment may be time-sensitive. Never re-sheath needles; use a sharps bin."}
+]},
+{id:'oc',set:'dc',cc:'Clinical skill',art:'bath',rb:'#e3ecfb',place:'No. 13 bathroom',topic:'Mouth care',client:'Mrs Taylor',skin:'#f1c9a5',hair:'#e8e8e8',qs:[
+{q:"How often should natural teeth be brushed?",o:["Once a week","Twice a day with fluoride toothpaste; spit, don't rinse","Only after sweets","When they look dirty"],a:1,why:"Spitting without rinsing leaves fluoride on the teeth to protect them. Use the person's own toothbrush and a pea-sized amount of toothpaste."},
+{q:"How should Mrs Taylor's dentures be cleaned?",o:["With ordinary toothpaste, over a hard sink","Brushed with a denture brush and soap or denture cleaner, over a bowl of water or a towel, then stored as advised in a named pot","Boiled in a pan","Left in overnight without cleaning"],a:1,why:"Dentures break easily if dropped. Most people should take them out overnight, unless advised otherwise. Clean the mouth and gums too."},
+{q:"Why does good mouth care matter?",o:["Only for looks","Poor mouth care can cause pain, poor eating, and chest infections such as pneumonia","It doesn't","Only for people with all their own teeth"],a:1,why:"Bacteria from the mouth can be breathed into the lungs. Mouth care is linked to nutrition, comfort and dignity."},
+{q:"You see a mouth ulcer that has been there for three weeks. What do you do?",o:["Nothing, ulcers heal","Report it so she can see a dentist or GP","Put salt on it","Wait another month"],a:1,why:"An ulcer that hasn't healed after three weeks needs checking, as it can be a sign of mouth cancer. Also report bleeding gums, loose teeth or pain."},
+{q:"Mrs Taylor refuses to have her teeth brushed today. What do you do?",o:["Brush them anyway","Respect her choice, try again later or in a different way, and record it","Tell her family she was difficult","Skip mouth care for good"],a:1,why:"Try a different time, let her do as much as she can, or explain step by step. Report ongoing refusals so the plan can be reviewed."}
+]}
+];
+const OLDSET={mh:['ch','Standard 13'],ic:['ch','Standard 15'],fs:['ch','Mandatory'],md:['ch','Mandatory'],au:['sl','Standard 16'],de:['ch','Standard 9'],ds:['sl','Standard 9']};
+ROOMS.forEach(r=>{const o=OLDSET[r.id];if(o){r.set=o[0];r.cc=o[1]}});
+ROOMS.push(...NEW);
+const SETS=[
+{id:'ch',name:'Willow House',kind:'Care home',roof:'pitched',wall:'var(--wall)',art:'door'},
+{id:'sl',name:'Maple Court',kind:'Supported living flats',roof:'flat',wall:'light-dark(#d9a07a,#4a3640)',art:'door'},
+{id:'dc',name:'Elm Street',kind:'Home care visits',roof:'street',wall:'light-dark(#c9d8b6,#2f3d33)',art:'car'}
+];
+const CC=['Understand your role','Your personal development','Duty of care','Equality, diversity, inclusion and human rights','Work in a person-centred way','Communication','Privacy and dignity','Fluids and nutrition','Awareness of mental health and dementia','Adult safeguarding','Safeguarding children','Basic life support','Health and safety','Handling information','Infection prevention and control','Awareness of learning disability and autism'];
+const CCMAP={1:['dc'],2:['dc'],3:['dc'],4:['pd'],5:['pd'],6:['ci'],7:['pd'],8:['fn'],9:['de','mn'],10:['sg'],11:['sg'],12:['bl'],13:['mh','hs'],14:['ci'],15:['ic'],16:['au','ld']};
+
+Object.assign(ART,{
+frame:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><rect x="10" y="30" width="140" height="5" rx="2" fill="#a5743f"/><rect x="20" y="35" width="4" height="10" fill="#a5743f"/><rect x="136" y="35" width="4" height="10" fill="#a5743f"/><path d="M60 82 v-46 h34 v46 M60 52 h34" stroke="#9aa6b2" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="60" cy="82" r="3" fill="#555"/><circle cx="94" cy="82" r="3" fill="#555"/><rect x="112" y="6" width="22" height="18" rx="3" fill="#fff8d6" stroke="#e8a33a" stroke-width="2"/><circle cx="123" cy="15" r="4" fill="#ffd34d"/>',
+monitor:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><rect x="30" y="12" width="70" height="48" rx="6" fill="#2f3a4f"/><rect x="36" y="18" width="58" height="34" rx="3" fill="#123"/><path d="M38 36 h14 l4 -10 l6 20 l5 -14 l4 4 h21" stroke="#58d08c" stroke-width="2.5" fill="none"/><rect x="58" y="60" width="14" height="20" fill="#59606b"/><rect x="108" y="30" width="34" height="50" rx="3" fill="#fff" stroke="#9fb0c4" stroke-width="2"/><rect x="113" y="36" width="24" height="5" fill="#58d08c"/><rect x="113" y="45" width="24" height="5" fill="#ffd34d"/><rect x="113" y="54" width="24" height="5" fill="#ff7a3a"/><rect x="113" y="63" width="24" height="5" fill="#d12d2d"/>',
+pump:'<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><rect x="80" y="8" width="4" height="74" fill="#9aa6b2"/><path d="M64 82 l18 -6 l18 6" stroke="#9aa6b2" stroke-width="4" fill="none"/><rect x="70" y="10" width="24" height="4" fill="#9aa6b2"/><rect x="66" y="14" width="16" height="24" rx="4" fill="#f4e8c8" stroke="#c9b48a"/><rect x="86" y="40" width="20" height="16" rx="3" fill="#7b4fb0"/><rect x="89" y="43" width="14" height="6" fill="#d6c8f0"/><path d="M74 38 q0 30 30 40" stroke="#7b4fb0" stroke-width="2" fill="none"/><rect x="14" y="50" width="44" height="30" rx="6" fill="#d4655f"/><rect x="20" y="40" width="34" height="20" rx="6" fill="#e0807a"/>'
+});
+ROOMS.push(
+{id:'fl',set:'ch',cc:'Clinical skill',art:'frame',rb:'#fff1c9',place:'Hallway',topic:'Falls prevention',client:'Mrs Murphy',skin:'#f1c9a5',hair:'#d8d8d8',look:'bun',qs:[
+{q:"Which of these lowers Mrs Murphy's risk of falling?",o:["Loose slippers with no backs","Well-fitting shoes or slippers with backs and good grip","Socks on a shiny floor","Trousers that drag on the floor"],a:1,why:"Falls usually have several causes: footwear, eyesight, lighting, clutter, medicines, dizziness and needing the toilet urgently. Small changes to each add up."},
+{q:"Before you leave Mrs Murphy's room, what should you check?",o:["The TV is on","Her call bell, walking frame, glasses and a drink are within reach, and the floor is clear","The curtains are shut","Her door is locked"],a:1,why:"Many falls happen when people reach for something or try to walk without their aid. Leave what she needs within easy reach."},
+{q:"Mrs Murphy says she feels dizzy when she stands up. What helps?",o:["Get her up quickly so the dizziness passes","Ask her to sit on the edge of the bed for a moment and stand slowly, and report the dizziness","Tell her to stay in bed all day","Give her a sugary drink"],a:1,why:"A drop in blood pressure on standing (postural hypotension) is a common cause of falls and can be linked to medicines. Report it so it can be checked."},
+{q:"You find Mrs Murphy on the floor. Nobody saw her fall. She takes a blood thinner and has a bump on her head, but says she is fine. What do you do?",o:["Help her up and carry on","Don't lift her; check for injury, and get urgent medical advice (999 or NHS 111, as your procedure says), as blood thinners raise the risk of bleeding after a head injury","Give her paracetamol and put her to bed","Write it up at the end of the shift"],a:1,why:"Head injuries in people on blood thinners need urgent assessment, even if they seem well. Use your post-fall procedure and lifting equipment, and record the fall."},
+{q:"She keeps getting up at night. A colleague suggests putting up the bed rails to keep her in. What do you say?",o:["Good idea","Bed rails can only be used after an individual risk assessment and with consent or a best interests decision, as they can cause injury and may be a restriction","Tie the sheets tightly instead","Give her something to make her sleep"],a:1,why:"Bed rails can trap people or make falls worse if they climb over them. Ask why she is getting up (toilet, pain, thirst) and look at options like a low bed or sensor mat, as her plan allows."}
+]},
+{id:'sp',set:'ch',cc:'Clinical skill',art:'monitor',rb:'#e0ecf7',place:'Nurses\' station',topic:'Sepsis and spotting deterioration',client:'Mr Bennett',skin:'#efc29c',hair:'#bdbdbd',look:'bald',qs:[
+{q:"Mr Bennett is more sleepy than usual, off his food and \"just not himself\". What should you do?",o:["Let him rest, it's probably nothing","Treat these as soft signs of deterioration: tell your senior, take observations if you are trained, and record the change","Wait until tomorrow","Give him a big meal to perk him up"],a:1,why:"Soft signs, such as new confusion, sleepiness, eating or drinking less or moving less, are often the first sign someone is becoming unwell. Acting early saves lives."},
+{q:"Many care homes use RESTORE2. What does it stand for?",o:["Recognise Early Soft signs, Take Observations, Respond, Escalate","Rest, Eat, Sleep, Turn, Observe, Report","Record Every Symptom To Our Registered Expert","Rapid Emergency Support Team Operating Regionally"],a:0,why:"RESTORE2 combines soft signs, NEWS2 observations (a score from things like pulse, breathing and temperature) and a structured way to escalate."},
+{q:"Which of these could be a red flag for sepsis?",o:["Feeling a little tired after a walk","New confusion or slurred speech, blotchy or bluish skin, very fast breathing, or not passing urine all day","A good appetite","Wanting to go outside"],a:1,why:"Sepsis is a life-threatening reaction to an infection. Red flag signs mean call 999, or follow the person's plan for urgent help. Someone saying they feel like they might die should be taken seriously."},
+{q:"When you call the GP or NHS 111 about Mr Bennett, which tool helps you give a clear, structured update?",o:["SBARD: Situation, Background, Assessment, Recommendation, Decision","SSKIN","TILE","COSHH"],a:0,why:"SBARD helps you say what's wrong now, the relevant history, your observations, what you need, and to agree what will happen next."},
+{q:"Why does it matter to know Mr Bennett's normal (his baseline)?",o:["It doesn't","So you can spot changes from what is normal for him, such as his usual pulse, mobility or chattiness","For his family only","To fill in forms"],a:1,why:"What is normal varies between people. Recording baseline observations and behaviour makes deterioration much easier to spot."}
+]},
+{id:'ma',set:'sl',cc:'Specialist',art:'sofa',rb:'#e7e2f5',place:'Flat 6',topic:'Mental Health Act',client:'Marcus',skin:'#5a3a28',hair:'#1e1e1e',look:'curly',qs:[
+{q:"Marcus tells you he was \"sectioned\" last year. What does that mean?",o:["He was arrested","He was kept in hospital under the Mental Health Act for assessment or treatment, because his health or safety, or other people's, was at risk","He chose to stay in hospital","He was moved to a different flat"],a:1,why:"Being sectioned means being detained in hospital under the Mental Health Act. People can be detained without their agreement when certain legal conditions are met."},
+{q:"What is the main difference between the Mental Health Act and the Mental Capacity Act?",o:["They are the same","The Mental Health Act covers assessing and treating mental disorder, including detention in hospital; the Mental Capacity Act covers decisions for people who lack capacity to make a particular decision","The Mental Capacity Act is only for children","The Mental Health Act is only for prisons"],a:1,why:"They can overlap, but they have different purposes and safeguards. Your senior or the person's care coordinator can advise which applies."},
+{q:"Marcus was detained under section 3 and has now been discharged. What is he entitled to?",o:["Nothing","Free aftercare services under section 117, planned by the NHS and local authority to help him stay well","Only GP appointments","Free housing for life"],a:1,why:"Section 117 aftercare is free and can include support like supported living, help with medicines and day services. It lasts as long as he needs it."},
+{q:"Marcus is on a Community Treatment Order (CTO). What does that mean for you?",o:["You can force him to take his medication","He lives in the community with certain conditions; know the conditions and tell his care coordinator about any concerns","He can never leave his flat","He has no rights"],a:1,why:"A CTO lets someone live in the community with conditions, such as attending appointments. Only the responsible clinician can recall someone to hospital. Your role is support and reporting concerns."},
+{q:"Which is true about the Mental Health Act 2025?",o:["It replaced all the old rules overnight","It became law in December 2025, but most changes will come in gradually, so the 1983 Act (as amended) still guides practice for now","It only applies in Scotland","It stops anyone ever being detained"],a:1,why:"The 2025 Act changes the 1983 Act in stages. It aims to give people more say in their care and to limit detaining people with a learning disability or autism. Follow your employer's guidance as changes come in."}
+]},
+{id:'pg',set:'dc',cc:'Clinical skill',art:'pump',rb:'#ece3f6',place:'No. 15 lounge',topic:'PEG feeding',client:'Mr Ahmed',skin:'#9b6a48',hair:'#3a3a3a',look:'beard',qs:[
+{q:"How should Mr Ahmed be positioned for his PEG feed?",o:["Lying flat","Sitting up at least 30 to 45 degrees during the feed and for at least 30 minutes afterwards, or as his plan says","On his side","It doesn't matter"],a:1,why:"Sitting up lowers the risk of feed coming back up and going into the lungs (aspiration)."},
+{q:"Why is the tube flushed with water before and after feeds and medicines?",o:["To clean the bag","To stop the tube blocking, using the amount of water in his plan","To make him less thirsty","It isn't needed"],a:1,why:"Blocked tubes are common and can mean a hospital visit. Use the right purple enteral (ENFit) syringe and follow his dietitian's plan."},
+{q:"The PEG tube comes out. What do you do?",o:["Push it back in","Cover the site with a clean dressing, keep the tube, and get urgent help straight away from his nurse or as his plan says, as the hole can start to close within hours","Wait until tomorrow","Tape it to his tummy"],a:1,why:"Never try to reinsert it unless you are trained and it is in his plan. Speed matters so it can be replaced."},
+{q:"What should you check at the PEG site each day?",o:["Nothing","Redness, swelling, leaking, pain or a bad smell; clean with water and dry it well","Only the colour of the tube","How much he weighs"],a:1,why:"Report signs of infection or leaking. Follow his plan for site care, including whether and how the tube should be turned."},
+{q:"Mr Ahmed doesn't eat anything by mouth. Does he still need mouth care?",o:["No","Yes; mouth care is still needed at least twice a day to keep his mouth clean, moist and comfortable","Only once a week","Only if he asks"],a:1,why:"Without eating, saliva drops and bacteria build up, raising the risk of chest infections. Medicines through the tube must be prescribed in a suitable form; never crush tablets unless the pharmacist says so."}
+]}
+);
+const FX={mh:'fall',fl:'fall',lw:'fall',fs:'fire',ic:'germs',oc:'germs',fh:'germs',ca:'germs',st:'germs',pg:'germs',md:'pills',db:'pills',bl:'alarm',sp:'alarm',pc:'alarm',el:'alarm',ep:'alarm',fn:'spill',hs:'spill'};
+
+ART.clip='<rect x="8" y="80" width="144" height="5" fill="rgba(0,0,0,.12)"/><rect x="44" y="10" width="62" height="72" rx="5" fill="#a5743f"/><rect x="50" y="18" width="50" height="60" fill="#fff"/><rect x="64" y="6" width="22" height="10" rx="3" fill="#8b95a5"/><line x1="56" y1="30" x2="94" y2="30" stroke="#9fb0c4" stroke-width="2"/><line x1="56" y1="40" x2="90" y2="40" stroke="#9fb0c4" stroke-width="2"/><line x1="56" y1="50" x2="94" y2="50" stroke="#9fb0c4" stroke-width="2"/><path d="M56 62 l5 5 l9 -10" stroke="#1d7a46" stroke-width="3" fill="none"/><rect x="112" y="30" width="6" height="48" rx="2" fill="#1f3c88" transform="rotate(20 115 54)"/>';
+const fq=(label,o,a,why)=>({label,o,a,why});
+ROOMS.push(
+{id:'f1',set:'rec',cc:'Standard 14',art:'clip',rb:'#ffe3d6',place:'Accident and incident',topic:'Unwitnessed fall',client:'Mrs Murphy',skin:'#f1c9a5',hair:'#d8d8d8',look:'bun',
+form:{title:'Accident and incident report',where:'Willow House care home',kind:'incident',scen:'<p>Night shift. At 02:40 on Wednesday 9 December 2026, you (Sam Lee, care assistant) hear a thud from room 12. You find Mrs Murphy sitting on the floor beside her bed. Her slippers are under the chair and her call bell is on the bedside table, out of her reach.</p><p>She says, "I was going to the toilet and my legs went." There is a red mark about 2 cm across on her right elbow; the skin is not broken. She says she did not hit her head, and you see no sign that she did. She is not on blood thinners.</p><p>You call the nurse on duty, Ana Costa, at 02:42. Ana checks her at 02:45 and finds no other injury. At 02:55 you both help her up using the inflatable lifting cushion. You put her call bell in reach and start hourly checks. Her care plan says to tell her daughter in the morning unless she is hurt, so Ana phones her daughter at 08:00 and the GP surgery at 09:00. You write the report at 03:30.</p>'},
+qs:[
+fq('Date and time of incident',['Wednesday night','09/12/2026, about 02:40 (heard a thud; fall not seen)','09/12/2026, 03:30','Early morning, time unknown'],1,'Give the exact date and time it happened, not when you wrote the report, and say what the time is based on.'),
+fq('Location',['Room 12, on the floor beside her bed','Her room','Upstairs corridor','The bathroom'],0,'Be specific enough that someone else could picture it. She was going to the toilet, but she was found beside her bed.'),
+fq('Type of incident',['Fall, witnessed','Found on floor; fall not witnessed','Assault','Near miss'],1,'Nobody saw her fall, so record that she was found on the floor. Don\'t guess how it happened.'),
+fq('What happened',['Mrs Murphy got up when she shouldn\'t have and fell over, as usual.','Fall. All OK.','Heard a thud at 02:40. Found Mrs Murphy sitting on the floor beside her bed. She said, "I was going to the toilet and my legs went." She was not wearing slippers. Her call bell was on the bedside table, out of reach.','She fell out of bed because night staff were busy.'],2,'Stick to facts: what you heard and saw, and her own words in quotation marks. Leave out blame, opinions and words like "as usual".'),
+fq('Injuries',['None','Red mark about 2 cm across on her right elbow; skin not broken. No other injury found by the nurse. Body map completed.','Bruised arm, probably','Minor injuries'],1,'Describe size, position and whether the skin is broken, and use a body map. Even small marks matter, as bruising can appear later.'),
+fq('Immediate action taken',['Lifted her straight back into bed so she was comfy.','Did not lift her. Called nurse Ana Costa at 02:42; she checked Mrs Murphy at 02:45. Helped up at 02:55 using the lifting cushion. Call bell put within reach; hourly checks started.','Gave her paracetamol and left her to sleep.','Nothing needed, as she was fine.'],1,'Show that she was checked before being moved, how she was moved safely, and what you did to keep her safe afterwards.'),
+fq('Who was informed',['Nobody, as she wasn\'t badly hurt.','Nurse on duty at 02:42; daughter (next of kin) at 08:00 as her care plan says; GP surgery at 09:00; manager at handover.','Her neighbour in room 14.','The staff WhatsApp group, with a photo.'],1,'Record who was told, when and why. Never share details or photos on personal apps.'),
+fq('Follow-up and prevention',['Tell her not to get up at night.','Put bed rails up.','Review her falls risk assessment and care plan; make sure her call bell is in reach and her slippers fit; discuss a sensor mat; watch for delayed injury for 48 hours.','None needed.'],2,'Good reports help prevent the next fall. Bed rails are not a quick fix; they need a proper assessment.'),
+fq('Signed',['Sam Lee, care assistant, 09/12/2026, 03:30','S.L.','Signed by the nurse for me','Left blank to finish later'],0,'Write your own report as soon as possible, with your full name, role, date and time.')]},
+{id:'f2',set:'rec',cc:'Standard 14',art:'clip',rb:'#e6e3f7',place:'Accident and incident',topic:'Medication error',client:'Mr Davies',skin:'#e7b98f',hair:'#7a6a5a',
+form:{title:'Accident and incident report',where:'Willow House care home',kind:'incident',scen:'<p>Thursday 10 December 2026, 08:00 medicines round. You (Priya Shah, senior carer) are called away by a call bell. When you come back, at 08:10, you give Mr Davies in room 4 his tablets.</p><p>At 08:25, while signing, you realise you used the MAR chart for Mr Davis in room 9 (the names look almost the same). You gave Mr Davies one amlodipine 5 mg tablet prescribed for Mr Davis. Mr Davies has not had his own morning medicines yet.</p><p>You phone the manager, Grace Obi, at 08:28 and NHS 111 at 08:30. They advise checking his blood pressure, watching for dizziness and calling back if worried. At 08:40 his blood pressure is 118/72, normal for him. At 08:45 you tell Mr Davies what happened and apologise. His son is phoned at 09:00. At 09:15 the GP advises giving his own medicines at 10:00. You fill in the report at 11:00.</p>'},
+qs:[
+fq('Type of incident',['Medication error: wrong person\'s medicine given','Medication refused','Fall','No incident, as he was fine'],0,'Every medication error must be reported, even when nobody is harmed. That is how services learn.'),
+fq('What happened',['A mix-up with tablets.','At 08:10 I gave Mr Davies (room 4) one amlodipine 5 mg tablet prescribed for Mr Davis (room 9). I had been called away by a call bell and used the wrong MAR chart when I came back. I noticed at 08:25 while signing.','Morning medicines given as normal.','It wasn\'t my fault; the call bell distracted me.'],1,'Be honest and exact: what was given, the dose, to whom, when, and how you found out. Hiding or blaming makes things less safe.'),
+fq('Immediate action taken',['Gave him his own tablets straight away as well.','Manager told at 08:28. NHS 111 phoned at 08:30 and advised a blood pressure check and watching for dizziness. BP 118/72 at 08:40 (his normal). GP informed at 09:15; own medicines given at 10:00 as the GP advised.','Waited to see what happened.','Gave him extra water to flush it out.'],1,'Get medical advice before giving anything else, then follow it and record the times.'),
+fq('Telling the person (duty of candour)',['Didn\'t tell him in case he worried.','Told Mr Davies at 08:45 what had happened and apologised. Son phoned at 09:00.','Only told his son.','Told him it was a vitamin.'],1,'Care providers have a legal duty of candour: be open with the person when something goes wrong, explain what happened and apologise.'),
+fq('Contributing factors',['None.','Interrupted mid-round by a call bell; two residents with very similar names; did not check his photo and date of birth against the MAR.','He should have said they weren\'t his tablets.','The pharmacy\'s fault.'],1,'Looking honestly at why it happened, without blame, helps fix the system.'),
+fq('Learning and prevention',['Be more careful.','Check photo, name and date of birth on the MAR for every person; avoid interruptions during rounds; flag similar names on the MAR and trolley; reflective discussion with manager.','Stop doing medicines.','Keep the two charts in different trolleys and say nothing.'],1,'Specific actions change practice. "Be more careful" changes nothing.'),
+fq('MAR chart record',['Cover the mistake with correction fluid.','Write a clear, signed and dated note on both residents\' MAR charts explaining what happened, without changing earlier entries.','Sign as if Mr Davis had his tablet.','Leave the MAR charts as they are.'],1,'MAR charts are legal records. Never use correction fluid or change past entries. Mr Davis also needs his own dose given from stock.')]},
+{id:'f3',set:'rec',cc:'Standards 10 and 14',art:'clip',rb:'#dbeaf7',place:'Accident and incident',topic:'Unexplained bruising',client:'Mrs Hughes',skin:'#f1c9a5',hair:'#d0d0d0',
+form:{title:'Incident and safeguarding concern form',where:'Elm Street home care',kind:'incident',scen:'<p>Home visit on Friday 11 December 2026, 07:30 to 08:15. You (Sam Lee) help Mrs Hughes, who lives with her son, to wash.</p><p>You see a purple bruise about 4 cm across on the outside of her left upper arm, and two smaller round bruises on the inside of the same arm. There were no bruises at Monday\'s visit.</p><p>When you ask kindly how she got them, she looks towards the door and says, "I don\'t want to cause trouble." Her son is in the kitchen.</p><p>You finish her care, make sure she is comfortable and has her phone, and leave as planned at 08:15. At 08:20, from your car, you phone the office and tell the care coordinator, Tom Price, who logs a safeguarding concern.</p>'},
+qs:[
+fq('Type of concern',['Unexplained bruising; possible safeguarding concern','Fall','Nothing to report','Skin tear'],0,'You don\'t know how the bruises happened, so record them as unexplained and flag the safeguarding concern.'),
+fq('What you saw',['Bruises on left arm.','Purple bruise about 4 cm across on the outer left upper arm, and two smaller round bruises on the inner left upper arm. Not there at Monday\'s visit. Body map completed.','Bruises caused by her son grabbing her.','Lots of bruises everywhere.'],1,'Describe the size, colour, shape and position, and when they were last seen without bruises. Never write a cause you didn\'t see.'),
+fq('What the person said',['She said she fell.','When asked how she got the bruises, she looked towards the door and said, "I don\'t want to cause trouble."','She\'s scared of her son.','She didn\'t say anything useful.'],1,'Write her exact words in quotation marks and what you saw her do. Leave the interpretation to safeguarding professionals.'),
+fq('Action taken',['Asked her son what he had done.','Finished care, made sure she was comfortable with her phone, left at 08:15. Phoned the office at 08:20 and reported to care coordinator Tom Price, who logged a safeguarding concern.','Took photos on my phone and sent them to her daughter.','Waited until next week to see if more appear.'],1,'Don\'t confront anyone or investigate. Report the same day. Only take photos if your policy allows, on approved equipment.'),
+fq('Where it is recorded',['In the care notes kept in her home, in full.','On the confidential incident and safeguarding system as the office directs, with a short factual note in her care record as your policy says.','On social media, to raise awareness.','Nowhere; just remember it.'],1,'Records others in the home can read may put her at risk. Follow your safeguarding policy on where details go.'),
+fq('Next steps',['Office to follow the safeguarding procedure, including contacting the local authority if needed. Continue visits as planned and report any new concerns straight away.','Stop visiting her.','Tell her son about the report.','Nothing more.'],0,'The person still needs their care. Keep watching, listening and reporting.')]},
+{id:'f4',set:'rec',cc:'Standards 13 and 14',art:'clip',rb:'#e3f1d8',place:'Accident and incident',topic:'Near miss: damaged sling',client:'Mr Evans',skin:'#efc29c',hair:'#cfcfcf',
+form:{title:'Near miss report',where:'Willow House care home',kind:'incident',scen:'<p>Saturday 12 December 2026, 14:10, room 7. Before hoisting Mr Evans, you (Ana Costa) check his sling. One of the leg loops is frayed and the stitching is coming apart.</p><p>You don\'t use it. You take it out of use, label it "Do not use" and get a spare sling of the same type and size from the store. The transfer goes ahead safely at 14:25. You tell the manager at 14:30.</p>'},
+qs:[
+fq('Does this need a report?',['No, nothing happened.','Yes: a near miss, damaged equipment found before use.','Only if he had fallen.','Only if the manager asks.'],1,'Near misses are free lessons. Reporting them stops the same thing hurting someone next time.'),
+fq('What happened',['During the pre-use check at 14:10, one leg loop of Mr Evans\'s sling was frayed, with the stitching coming apart. The sling was not used.','The sling looked a bit old.','Someone has been washing the slings wrong again.','Sling broken.'],0,'Describe what you found and when. Don\'t guess or blame.'),
+fq('Action taken',['Used it carefully, just this once.','Took the sling out of use and labelled it "Do not use". Used a spare of the same type and size; transfer done safely at 14:25. Manager told at 14:30.','Threw it in the bin.','Cut off the loose threads.'],1,'Removing and labelling the sling stops anyone else using it. Keep it so it can be checked.'),
+fq('Prevention',['Keep checking every sling before every use. Record it in the equipment log, and ask the manager to review laundry, replacement and LOLER inspection records.','Nothing.','Stop using hoists.','Buy cheaper slings.'],0,'Regular checks, records and LOLER inspections keep lifting equipment safe.')]},
+{id:'w1',set:'rec',cc:'Standards 5, 8 and 9',art:'clip',rb:'#fbe6c8',place:'Weekly report',topic:'Weekly report: Mr Jones',client:'Mr Jones',skin:'#efc29c',hair:'#e0e0e0',
+form:{title:'Weekly wellbeing report',where:'Willow House · Mr Jones · 7 to 13 December 2026',kind:'weekly',scen:'<ul><li>Mon: music session; sang along and tapped his feet. Ate about three quarters of his lunch.</li><li>Tue: chair exercises, 20 minutes. Walked to the dining room with his frame and one carer, as he does every day.</li><li>Wed: chose not to go to gardening club ("too cold"). Unsettled 4 pm to 6 pm, asking for his late wife Mary; settled looking at his photo album with a carer.</li><li>Thu: music session. Ate all of his fish and chips. His daughter phoned.</li><li>Fri: chair exercises, 20 minutes. Tired; napped after lunch.</li><li>Sat: awake 01:00 to 03:00, walking in the corridor; settled with warm milk.</li><li>Sun: daughter visited; they walked in the garden for 10 minutes.</li><li>Weight 68.2 kg (last week 68.6 kg). Drinks averaged 1,300 ml a day (his target is 1,500 ml).</li></ul>'},
+qs:[
+fq('Activities',['Did lots of activities. Good week.','Joined music sessions on Monday and Thursday, singing along and tapping his feet. Chose not to go to gardening club on Wednesday, saying it was "too cold". Enjoys his photo album.','Refused activities; being lazy.','Went to gardening club on Wednesday.'],1,'Say what he did, what he enjoyed and what he chose not to do. "Good week" tells the reader nothing, and "lazy" is a judgement.'),
+fq('Exercise and mobility',['Doesn\'t do much exercise.','Chair exercises on Tuesday and Friday (20 minutes each). Walked to the dining room daily with his frame and one carer. Walked in the garden with his daughter on Sunday (10 minutes).','Walks on his own without his frame.','Exercise: yes.'],1,'Include what, how often, how long and what support he needed. Getting his support level wrong could cause a fall.'),
+fq('Meals and nutrition',['Eating fine.','Ate about three quarters of most meals and all of his fish and chips on Thursday. Weight 68.2 kg, down 0.4 kg on last week; keep monitoring.','Lost loads of weight.','Ate everything all week.'],1,'Use the real figures and compare with last week. Small changes are worth noting so trends are spotted early.'),
+fq('Drinks',['Drinks OK.','Averaged 1,300 ml a day, below his 1,500 ml target. Offer drinks more often, including his favourite tea, and tell the senior.','Over his target.','Not relevant.'],1,'Being under target raises his risk of dehydration, falls and infection, so flag it with a plan.'),
+fq('Mental health and wellbeing',['Confused and difficult as usual.','Mostly settled and cheerful. Unsettled 4 pm to 6 pm on Wednesday, asking for his late wife Mary; settled with his photo album. Awake 01:00 to 03:00 on Saturday; settled with warm milk. Enjoyed his daughter\'s visit.','Depressed.','No problems at all this week.'],1,'Balance the good and the hard moments, give times and say what helped. Avoid labels like "difficult" or a diagnosis you can\'t make.'),
+fq('Actions for next week',['Keep him in his room so he doesn\'t wander.','Offer music and his photo album in the late afternoon; encourage drinks; share his sleep pattern and weight with the senior; ask if he would like an indoor gardening activity.','Same as usual.','Stop offering gardening club.'],1,'Turn what you noticed into person-centred actions. Keeping him in his room would be a restriction.')]},
+{id:'w2',set:'rec',cc:'Standards 5 and 16',art:'clip',rb:'#f3e7c9',place:'Weekly report',topic:'Weekly report: Jade',client:'Jade',skin:'#f1c9a5',hair:'#c07a3a',look:'pony',
+form:{title:'Weekly support report',where:'Maple Court · Jade · 7 to 13 December 2026',kind:'weekly',scen:'<ul><li>Mon and Wed: college cooking course.</li><li>Tue: anxious when told her usual bus route changes next month. Used her visual timetable with staff; settled after about 30 minutes.</li><li>Thu: swimming at the leisure centre, 30 minutes. Said, "I love swimming!"</li><li>Fri: chose a recipe and cooked pasta bake with some support.</li><li>Sat: takeaway pizza with her friend Leah (her choice).</li><li>Every day: walked to the corner shop.</li><li>Ate well all week. Tried broccoli for the first time and liked it.</li><li>Sun: phoned her mum. Told staff this was "the best week".</li></ul>'},
+qs:[
+fq('Activities and community',['Went out a lot.','College cooking course on Monday and Wednesday. Swimming on Thursday. Takeaway with her friend Leah on Saturday. Phoned her mum on Sunday.','Staff took her to college and swimming.','Stayed home most of the week.'],1,'Write about Jade as the one doing things, with friends and family included. It\'s her life, not staff activity.'),
+fq('Exercise',['Swam for 30 minutes on Thursday and walked to the corner shop every day.','Needs to lose weight.','Swimming every day.','Exercise: none.'],0,'Record facts, not opinions about her body. Wrong details would mislead the next person reading it.'),
+fq('Meals and nutrition',['Ate junk food on Saturday.','Ate well. Chose a recipe and cooked pasta bake with some support on Friday. Tried broccoli for the first time and liked it. Chose a takeaway pizza with a friend on Saturday.','Staff cooked all her meals.','Fussy eater.'],1,'Celebrate skills and choices. A takeaway with a friend is a normal choice, not "junk".'),
+fq('Mental health and wellbeing',['Kicked off about the bus.','Happy overall; told staff it was "the best week". Felt anxious on Tuesday about the bus route change; used her visual timetable with staff and settled after about 30 minutes.','No issues.','Has anxiety disorder.'],1,'Use her own words, say what helped her cope, and avoid phrases like "kicked off" or diagnosing her.'),
+fq('Goals for next week',['None.','With Jade: start travel training on the new bus route using her visual timetable; plan another new vegetable to try; keep swimming on Thursdays.','Stop her using the bus.','Staff to decide.'],1,'Goals are set with the person and build on what is working, so she stays independent.')]},
+{id:'h1',set:'rec',cc:'Standards 6 and 14',art:'clip',rb:'#e0ecf7',place:'Shift handover',topic:'Handover: Mr Bennett',client:'Mr Bennett',skin:'#efc29c',hair:'#bdbdbd',look:'bald',
+form:{title:'Shift handover (SBAR)',where:'Willow House · day to night · 14 December 2026',kind:'weekly',scen:'<ul><li>Mr Bennett, room 3. Usually chatty and walks with a stick.</li><li>Today: ate two spoonfuls of lunch and refused tea; drank about 400 ml since 07:00.</li><li>More sleepy than usual this afternoon; needed prompting to answer questions.</li><li>Nurse took observations at 18:00; NEWS2 score 3 (his usual is 0). Temperature 37.9°C.</li><li>Has a urine infection being treated with antibiotics since yesterday.</li><li>GP surgery called at 18:20; GP to phone back by 20:00. Nurse wants observations repeated at 22:00.</li></ul>'},
+qs:[
+fq('Situation',['Mr Bennett, room 3, is more sleepy than usual and has eaten and drunk very little today. NEWS2 score 3 at 18:00 (usually 0).','Mr Bennett is fine.','Mr Bennett is being awkward about food.','Room 3 is quiet.'],0,'Start with who and what is wrong now, in one or two clear sentences.'),
+fq('Background',['He\'s old.','Usually chatty and walks with a stick. Started antibiotics yesterday for a urine infection.','Has dementia.','Nothing relevant.'],1,'Give what is relevant: his normal, and anything that could explain the change. Don\'t add a diagnosis he doesn\'t have.'),
+fq('Assessment',['Probably just tired.','Soft signs of deterioration: reduced eating and drinking (about 400 ml since 07:00), new sleepiness, temperature 37.9°C. Possible worsening infection.','Sepsis, definitely.','Nothing to worry about.'],1,'Share the facts and your concern. Leave the diagnosis to the GP, but say why you are worried.'),
+fq('Recommendation and decision',['See how he is in the morning.','GP to phone back by 20:00. Repeat observations at 22:00, offer drinks every hour and record them. Call NHS 111 or 999 if he gets worse or shows sepsis red flags.','Give him paracetamol and leave him to sleep.','Night staff to decide.'],1,'End with clear actions, times and who does what, so nothing is missed overnight.')]}
+);
+SETS.push({id:'rec',name:'The office',kind:'Paperwork and records',roof:'flat',wall:'light-dark(#d6dde6,#2b3242)',nomix:true});
+
+const MIXES=SETS.filter(t=>!t.nomix).map(t=>({id:'mix-'+t.id,set:t.id,art:'door',rb:'#b8462f',place:t.kind,topic:'Full shift: mixed',client:'Resident',skin:'#d9a47c',hair:'#bbb'}));
+const ALL=[...ROOMS,...MIXES];
+
+const KEY='shiftReady.v1';
+let save={};
+try{save=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){save={}}
+let run=null;
+const $=id=>document.getElementById(id);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const starsHTML=n=>[0,1,2].map(i=>'<i class="'+(i<n?'on':'')+'"></i>').join('');
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+
+const roofs={
+pitched:'<polygon points="0,110 120,10 880,10 1000,110" fill="var(--roof)"/><polygon points="0,110 120,10 140,10 30,110" fill="rgba(255,255,255,.18)"/><rect x="760" y="0" width="54" height="40" fill="#8a3a2a"/>',
+flat:'<rect x="0" y="40" width="1000" height="70" fill="light-dark(#8b5a44,#2c2030)"/><rect x="0" y="34" width="1000" height="10" fill="light-dark(#6e4434,#20172a)"/><rect x="80" y="6" width="40" height="30" fill="#9aa6b2"/><rect x="860" y="14" width="60" height="22" fill="#9aa6b2"/>',
+street:'<polygon points="0,110 125,20 250,110" fill="var(--roof)"/><polygon points="250,110 375,20 500,110" fill="#3f6a9e"/><polygon points="500,110 625,20 750,110" fill="#6b4a3a"/><polygon points="750,110 875,20 1000,110" fill="#2f7f6a"/>'};
+function roomBtn(r,door){const b=save[r.id]||{};
+  return '<button type="button" class="room'+(door?' door':'')+'" data-r="'+r.id+'" style="--rb:'+r.rb+'"><small>'+r.place+(r.cc?' · '+r.cc:'')+'</small><strong>'+r.topic+'</strong><svg viewBox="0 0 160 90" aria-hidden="true">'+ART[r.art]+'</svg><span class="stars" aria-label="'+(b.stars||0)+' of 3 stars">'+starsHTML(b.stars||0)+'</span></button>'}
+function drawHome(){
+  $('sets').innerHTML=SETS.map(t=>{const rs=ROOMS.filter(r=>r.set===t.id),m=MIXES.find(x=>x.set===t.id);
+    return '<div class="house"><div class="hhead"><h2>'+t.name+'</h2><span>'+t.kind+' · '+rs.length+' rooms</span></div><svg class="roof" viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden="true">'+roofs[t.roof]+'<rect x="0" y="100" width="1000" height="10" fill="rgba(0,0,0,.18)"/></svg><div class="walls" style="background:'+t.wall+'">'+rs.map(r=>roomBtn(r)).join('')+(m?roomBtn(m,true):'')+'</div><div class="ground" aria-hidden="true"></div></div>'}).join('');
+  const st=ROOMS.reduce((s,r)=>s+((save[r.id]||{}).stars||0),0);
+  const dn=ROOMS.filter(r=>save[r.id]).length;
+  const pts=ALL.reduce((s,r)=>s+((save[r.id]||{}).score||0),0);
+  $('sStars').textContent=st+'/'+ROOMS.length*3;$('sRooms').textContent=dn+'/'+ROOMS.length;$('sBest').textContent=pts;
+  let got=0;
+  $('cc').innerHTML=CC.map((n,i)=>{const ids=CCMAP[i+1],ok=ids.every(id=>((save[id]||{}).stars||0)>=1);if(ok)got++;
+    const where=ids.map(id=>ROOMS.find(r=>r.id===id).topic).join(', ');
+    return '<li class="'+(ok?'on':'')+'"><b>'+(i+1)+'</b><span>'+n+'<small>Played in: '+where+'</small></span></li>'}).join('');
+  $('ccN').textContent=got;
+}
+
+const CARERS=[{skin:'#e2b48c',hair:'#5a3a28',top:'#17647e',look:'pony'},{skin:'#8a5a3c',hair:'#1e1e1e',top:'#7b4fb0',look:'curly'},{skin:'#f1c9a5',hair:'#c07a3a',top:'#2f7f6a',look:'short'},{skin:'#c68a62',hair:'#2a1e16',top:'#c4472f',look:'bun'}];
+const SAY={ok:["Thank you, love.","That's much better.","You're a star!","I feel safe with you.","Lovely, ta.","That's just right."],no:["Ow!","That doesn't feel right...","I don't like this!","Help!","Oh dear...","Hang on a minute!"],tap:["Hello, dear!","Is it tea time yet?","Nice to see you.","You're my favourite.","I like your uniform.","What's on today?"],me:["I'm here to help.","Let's do this safely.","Care plan first!","Hands washed, ready to go."]};
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+function hairSVG(look,c){
+  const cap='<path d="M-33 -142 a33 33 0 0 1 66 0 q-8 -18 -33 -18 q-25 0 -33 18z" fill="'+c+'"/>';
+  if(look==='bald')return '<circle cx="-30" cy="-138" r="8" fill="'+c+'"/><circle cx="30" cy="-138" r="8" fill="'+c+'"/>';
+  if(look==='bun')return cap+'<circle cx="0" cy="-178" r="13" fill="'+c+'"/>';
+  if(look==='curly')return [-26,-13,0,13,26].map((x,i)=>'<circle cx="'+x+'" cy="'+(-164+Math.abs(x)/3)+'" r="13" fill="'+c+'"/>').join('')+cap;
+  if(look==='pony')return cap+'<path d="M28 -150 q22 6 14 40 q-10 -12 -18 -26z" fill="'+c+'"/>';
+  return cap;
+}
+function personSVG(x,p,cls,name,glasses){
+  const beard=p.look==='beard'?'<path d="M-24 -132 q24 34 48 0 q-6 22 -24 24 q-18 -2 -24 -24z" fill="'+p.hair+'"/>':'';
+  return '<g class="pp '+cls+'" transform="translate('+x+',196)" data-n="'+name+'"><ellipse cx="0" cy="0" rx="40" ry="7" fill="rgba(0,0,0,.15)"/><g class="fall"><g class="inner">'+
+  '<rect x="-17" y="-40" width="13" height="40" rx="5" fill="#3d3f5c"/><rect x="4" y="-40" width="13" height="40" rx="5" fill="#3d3f5c"/>'+
+  '<rect x="-32" y="-112" width="64" height="80" rx="26" fill="'+p.top+'"/>'+(cls==='carer'?'<rect x="-32" y="-112" width="64" height="14" rx="7" fill="rgba(255,255,255,.22)"/><circle cx="14" cy="-82" r="6" fill="#fff"/><circle cx="14" cy="-82" r="3" fill="#bbb"/>':'<rect x="-6" y="-112" width="12" height="80" fill="rgba(255,255,255,.18)"/>')+
+  '<g class="arm al"><rect x="-44" y="-106" width="14" height="52" rx="7" fill="'+p.top+'"/><circle cx="-37" cy="-54" r="7" fill="'+p.skin+'"/></g><g class="arm ar"><rect x="30" y="-106" width="14" height="52" rx="7" fill="'+p.top+'"/><circle cx="37" cy="-54" r="7" fill="'+p.skin+'"/></g>'+
+  '<g class="head"><circle cx="-33" cy="-138" r="7" fill="'+p.skin+'"/><circle cx="33" cy="-138" r="7" fill="'+p.skin+'"/><circle cx="0" cy="-140" r="33" fill="'+p.skin+'"/>'+hairSVG(p.look,p.hair)+beard+
+  '<g class="eyes"><ellipse cx="-12" cy="-140" rx="4" ry="5" fill="#222"/><ellipse cx="12" cy="-140" rx="4" ry="5" fill="#222"/></g>'+
+  '<path class="brow" d="M-19 -152 l12 -2 M7 -154 l12 2" stroke="#3a2a1e" stroke-width="3" stroke-linecap="round"/>'+
+  '<circle cx="-21" cy="-127" r="6" fill="#ff8a8a" opacity=".45"/><circle cx="21" cy="-127" r="6" fill="#ff8a8a" opacity=".45"/>'+
+  (glasses?'<g fill="none" stroke="#333" stroke-width="2.5"><circle cx="-12" cy="-140" r="10"/><circle cx="12" cy="-140" r="10"/><path d="M-2 -140 h4"/></g>':'')+
+  '<path class="m m1" d="M-10 -124 q10 9 20 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+  '<path class="m m2" d="M-12 -122 q12 14 24 0z" fill="#7a2020"/>'+
+  '<path class="m m3" d="M-10 -118 q10 -9 20 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+  '<ellipse class="m m4" cx="0" cy="-121" rx="6" ry="8" fill="#7a2020"/>'+
+  '<path class="sweat" d="M30 -168 q6 10 0 14 q-6 -4 0 -14z" fill="#7fc8ff"/></g></g></g></g>';
+}
+/* ---------- scenario animation engine ---------- */
+const FL=232,SC=.85;
+const cl=x=>x<0?0:x>1?1:x,P=(t,a,b)=>cl((t-a)/(b-a)),E=p=>p<.5?2*p*p:1-((-2*p+2)**2)/2,L=(a,b,p)=>a+(b-a)*p,EP=(t,a,b)=>E(P(t,a,b)),osc=(t,f,a)=>Math.sin(t*f*6.2832)*a;
+const gE=id=>document.getElementById(id);
+const T=(id,s)=>{const e=gE(id);if(e)e.setAttribute('transform',s)};
+const O=(id,v)=>{const e=gE(id);if(e)e.style.opacity=v};
+const AK={mh:['hoist',{0:'drag',1:'think',4:'fall'}],ic:['wash',{2:'ppe',3:'ppe',4:'spill',5:'sick'}],fs:['alarm',{1:'ext',2:'pan',3:'fdoor',4:'evac',5:'evac'}],md:['meds',{1:'sign',2:'refuse',3:'report',4:'think'}],au:['talk'],de:['talk',{2:'think',4:'think',5:'obs'}],ds:['talk',{3:'think',4:'write',5:'report'}],fn:['eat',{3:'drink',4:'write'}],pc:['turn',{0:'think'}],el:['comfort',{0:'think',4:'write'}],bl:['cpr',{3:'choke',4:'recov'}],sg:['report',{1:'think'}],dc:['talk',{0:'think',2:'think',4:'think'}],pd:['talk',{2:'think'}],ci:['write',{0:'talk'}],ld:['talk',{0:'think',4:'think'}],mn:['talk',{1:'think'}],ep:['seiz',{3:'write'}],lw:['door',{1:'think',2:'talk',3:'think',4:'fall'}],st:['bag',{0:'think'}],ca:['bag',{2:'think'}],db:['hypo',{3:'think',4:'think'}],fh:['fridge'],hs:['hazard',{0:'spill',1:'think',2:'think',4:'think'}],oc:['teeth',{2:'think',3:'think'}],fl:['walk',{3:'fall',4:'think'}],sp:['obs',{1:'think',3:'write',4:'think'}],ma:['talk',{1:'think',2:'think',3:'think',4:'think'}],pg:['bag',{4:'teeth'}]};
+const akFor=(id,i)=>{const d=AK[id];if(!d)return 'talk';return (d[1]&&d[1][i])||d[0]};
+
+function rigSVG(id,p,cls,glasses){
+  const sk=p.skin,beard=p.look==='beard'?'<path d="M-24 -132 q24 34 48 0 q-6 22 -24 24 q-18 -2 -24 -24z" fill="'+p.hair+'"/>':'';
+  return '<g id="'+id+'" class="actor '+cls+'"><ellipse class="shd" cx="0" cy="0" rx="40" ry="7" fill="rgba(0,0,0,.15)"/><g class="inner">'+
+  '<g class="lg"><rect x="-17" y="-40" width="13" height="40" rx="5" fill="#3d3f5c"/><rect x="4" y="-40" width="13" height="40" rx="5" fill="#3d3f5c"/><ellipse cx="-11" cy="-2" rx="9" ry="5" fill="#222"/><ellipse cx="11" cy="-2" rx="9" ry="5" fill="#222"/></g>'+
+  '<rect x="-32" y="-112" width="64" height="80" rx="26" fill="'+p.top+'"/>'+(cls==='carer'?'<rect x="-32" y="-112" width="64" height="14" rx="7" fill="rgba(255,255,255,.22)"/><circle cx="14" cy="-82" r="6" fill="#fff"/><circle cx="14" cy="-82" r="3" fill="#bbb"/>':'<rect x="-6" y="-112" width="12" height="80" fill="rgba(255,255,255,.18)"/>')+
+  '<path class="apron" d="M-24 -106 h48 v68 q-24 10 -48 0z" fill="#eef6ff" stroke="#9fc3e8" stroke-width="2" style="opacity:0"/>'+
+  '<g class="aL"><rect x="-44" y="-106" width="14" height="52" rx="7" fill="'+p.top+'"/><circle class="hand" cx="-37" cy="-54" r="7.5" fill="'+sk+'"/></g>'+
+  '<g class="aR"><rect x="30" y="-106" width="14" height="52" rx="7" fill="'+p.top+'"/><circle class="hand" cx="37" cy="-54" r="7.5" fill="'+sk+'"/></g>'+
+  '<g class="hd"><circle class="skin" cx="-33" cy="-138" r="7" fill="'+sk+'"/><circle class="skin" cx="33" cy="-138" r="7" fill="'+sk+'"/><circle class="skin" cx="0" cy="-140" r="33" fill="'+sk+'"/>'+hairSVG(p.look,p.hair)+beard+
+  '<g class="eyes"><ellipse cx="-12" cy="-140" rx="4" ry="5" fill="#222"/><ellipse cx="12" cy="-140" rx="4" ry="5" fill="#222"/></g>'+
+  '<path class="shut" d="M-17 -140 q5 4 10 0 M7 -140 q5 4 10 0" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/>'+
+  '<path class="brow" d="M-19 -152 l12 -2 M7 -154 l12 2" stroke="#3a2a1e" stroke-width="3" stroke-linecap="round"/>'+
+  '<circle cx="-21" cy="-127" r="6" fill="#ff8a8a" opacity=".45"/><circle cx="21" cy="-127" r="6" fill="#ff8a8a" opacity=".45"/>'+
+  (glasses?'<g fill="none" stroke="#333" stroke-width="2.5"><circle cx="-12" cy="-140" r="10"/><circle cx="12" cy="-140" r="10"/><path d="M-2 -140 h4"/></g>':'')+
+  '<path class="m m1" d="M-10 -124 q10 9 20 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+  '<path class="m m2" d="M-12 -122 q12 14 24 0z" fill="#7a2020"/>'+
+  '<path class="m m3" d="M-10 -118 q10 -9 20 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+  '<ellipse class="m m4" cx="0" cy="-121" rx="6" ry="8" fill="#7a2020"/>'+
+  '<path class="sweat" d="M30 -168 q6 10 0 14 q-6 -4 0 -14z" fill="#7fc8ff"/></g></g></g>';
+}
+const ACT={};
+function bindActor(k,id){const el=gE(id);ACT[k]={el,id,cls:el.getAttribute('class'),mood:'',flags:'',aL:el.querySelector('.aL'),aR:el.querySelector('.aR'),lgE:el.querySelector('.lg'),hd:el.querySelector('.hd'),shd:el.querySelector('.shd'),apron:el.querySelector('.apron'),x:0,y:FL,r:0,s:SC,al:0,ar:0,lg:0,h:0,o:1}}
+function pose(k,o){const a=ACT[k];if(!a)return;Object.assign(a,o);
+  a.el.setAttribute('transform','translate('+a.x.toFixed(1)+','+a.y.toFixed(1)+') rotate('+a.r.toFixed(1)+') scale('+a.s+')');
+  a.aL.setAttribute('transform','rotate('+a.al.toFixed(1)+',-37,-104)');a.aR.setAttribute('transform','rotate('+a.ar.toFixed(1)+',37,-104)');
+  a.lgE.setAttribute('transform','rotate('+a.lg.toFixed(1)+',0,-40)');a.hd.setAttribute('transform','rotate('+a.h.toFixed(1)+',0,-110)');
+  a.el.style.opacity=a.o;a.shd.style.opacity=(Math.abs(a.r)>10||a.lg)?0:1}
+function mood(k,m,flags){const a=ACT[k];if(!a)return;if(m!==undefined)a.mood=m;if(flags!==undefined)a.flags=flags;a.el.setAttribute('class',a.cls+(a.mood?' mood-'+a.mood:'')+(a.flags?' '+a.flags:''))}
+function headPos(k){const a=ACT[k],r=a.r*Math.PI/180;return [a.x+119*Math.sin(r),a.y-119*Math.cos(r)]}
+const walkLeg=(t,on)=>on?osc(t,2.2,14):0;
+
+/* props */
+const P_=(s)=>s;
+const bedSVG=(x,w)=>'<g><rect x="'+(x-10)+'" y="128" width="14" height="'+(FL-128)+'" rx="4" fill="#8d6e5a"/><rect x="'+(x+w-6)+'" y="160" width="10" height="'+(FL-160)+'" rx="3" fill="#8d6e5a"/><rect x="'+x+'" y="178" width="'+w+'" height="16" rx="5" fill="#fff" stroke="#cfd6de"/><rect x="'+x+'" y="194" width="'+w+'" height="8" fill="#9aa6b2"/></g>';
+const chairSVG=(x)=>'<g><rect x="'+x+'" y="118" width="10" height="'+(FL-118)+'" rx="3" fill="#a5743f"/><rect x="'+x+'" y="176" width="70" height="10" rx="3" fill="#c98a4a"/><rect x="'+(x+62)+'" y="186" width="7" height="'+(FL-186)+'" fill="#a5743f"/></g>';
+const tableSVG=(x,w)=>'<g><rect x="'+x+'" y="166" width="'+w+'" height="8" rx="3" fill="#a5743f"/><rect x="'+(x+8)+'" y="174" width="6" height="'+(FL-174)+'" fill="#7a5230"/><rect x="'+(x+w-14)+'" y="174" width="6" height="'+(FL-174)+'" fill="#7a5230"/></g>';
+const flameSVG=id=>'<g id="'+id+'"><path d="M0 0 c-26 0 -26 -30 -8 -50 c0 14 8 16 8 16 c0 -18 6 -30 18 -40 c-2 22 16 30 10 54 c-3 14 -12 20 -28 20z" fill="#ff7a1a"/><path d="M2 0 c-12 0 -14 -16 -4 -28 c2 10 8 12 8 12 c2 -8 4 -12 8 -16 c2 14 4 32 -12 32z" fill="#ffd34d"/></g>';
+const fire=(id,x,y,s,t)=>T(id,'translate('+x+','+y+') scale('+(s*(1+osc(t,3,.07))).toFixed(3)+','+(s*(1+osc(t,4.3,.12))).toFixed(3)+')');
+const germSVG=id=>'<g id="'+id+'"><circle r="11" fill="#7ac943"/><circle cx="13" r="3.5" fill="#5aa62a"/><circle cx="-13" r="3.5" fill="#5aa62a"/><circle cy="13" r="3.5" fill="#5aa62a"/><circle cy="-13" r="3.5" fill="#5aa62a"/><circle cx="-4" cy="-2" r="3" fill="#fff"/><circle cx="4" cy="-2" r="3" fill="#fff"/><circle cx="-4" cy="-2" r="1.3" fill="#222"/><circle cx="4" cy="-2" r="1.3" fill="#222"/><path d="M-4 5 q4 -3 8 0" stroke="#222" stroke-width="1.5" fill="none"/></g>';
+const smokeSVG=(id,n)=>'<g id="'+id+'" style="opacity:0">'+Array.from({length:n},(_,i)=>'<circle id="'+id+i+'" r="'+(26+i%3*8)+'" fill="#6f7480" opacity=".55"/>').join('')+'</g>';
+const tickSVG=id=>'<g id="'+id+'" style="opacity:0"><circle r="18" fill="#1d7a46"/><path d="M-8 0 l5 6 l11 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>';
+const crossSVG=id=>'<g id="'+id+'" style="opacity:0"><circle r="18" fill="#c0392b"/><path d="M-7 -7 l14 14 M7 -7 l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>';
+const boltSVG=id=>'<path id="'+id+'" d="M4 -22 l-12 22 h10 l-6 20 l18 -28 h-10 l8 -14z" fill="#ffd34d" stroke="#e08a00" stroke-width="1.5" style="opacity:0"/>';
+const cloudSVG=id=>'<g id="'+id+'" style="opacity:0"><circle cx="-24" cy="0" r="18" fill="#7d8597"/><circle cx="0" cy="-8" r="22" fill="#8d95a7"/><circle cx="26" cy="0" r="17" fill="#7d8597"/><rect x="-40" y="0" width="82" height="16" rx="8" fill="#7d8597"/><path d="M4 14 l-10 22 h10 l-6 20 l18 -28 h-10 l8 -14z" fill="#ffd34d"/><line x1="-24" y1="20" x2="-28" y2="32" stroke="#62b8d6" stroke-width="3" stroke-linecap="round"/><line x1="20" y1="20" x2="16" y2="32" stroke="#62b8d6" stroke-width="3" stroke-linecap="round"/></g>';
+const clipSVG=(id,x,y)=>'<g id="'+id+'" transform="translate('+x+','+y+')"><rect x="-26" y="-34" width="52" height="66" rx="4" fill="#a5743f"/><rect x="-21" y="-27" width="42" height="54" fill="#fff"/><rect x="-9" y="-38" width="18" height="8" rx="2" fill="#8b95a5"/><line x1="-15" y1="-14" x2="15" y2="-14" stroke="#c9d3dc" stroke-width="2"/><line x1="-15" y1="-4" x2="12" y2="-4" stroke="#c9d3dc" stroke-width="2"/><line x1="-15" y1="6" x2="15" y2="6" stroke="#c9d3dc" stroke-width="2"/></g>';
+const cupSVG=(id,col)=>'<g id="'+id+'"><path d="M-8 -14 h16 l-2 16 h-12z" fill="#fff" stroke="#1b1f3b" stroke-width="1.5"/>'+(col?'<rect x="-6" y="-11" width="12" height="9" fill="'+col+'"/>':'<circle cx="-2" cy="-9" r="2.5" fill="#ff5c8a"/><circle cx="3" cy="-8" r="2.5" fill="#ffd34d"/>')+'</g>';
+const textSVG=(id,x,y,s,col,size)=>'<text id="'+id+'" x="'+x+'" y="'+y+'" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="'+(size||16)+'" fill="'+(col||'#1b1f3b')+'" style="opacity:0">'+s+'</text>';
+
+const PLAYS={
+hoist:{set(){
+    $('props').innerHTML=bedSVG(220,210)+chairSVG(560)+'<g id="hs" transform="translate(200,0)"><rect x="-10" y="'+(FL-8)+'" width="150" height="8" rx="4" fill="#59606b"/><circle cx="-4" cy="'+FL+'" r="5" fill="#333"/><circle cx="134" cy="'+FL+'" r="5" fill="#333"/><rect x="6" y="14" width="12" height="'+(FL-22)+'" fill="#8b95a5"/><rect x="6" y="10" width="132" height="10" rx="4" fill="#8b95a5"/><line id="hst" x1="130" y1="20" x2="130" y2="53" stroke="#555" stroke-width="3"/><g id="hsp" transform="translate(130,53)"><path id="hsl" d="M-26 0 L-36 125 Q0 152 36 125 L26 0" fill="#5b8fd6" fill-opacity=".55" stroke="#3f6a9e" stroke-width="2"/><rect x="-30" y="-4" width="60" height="7" rx="3" fill="#e8a33a"/></g></g>';
+    pose('me',{x:120});pose('pt',{x:330,y:212,lg:-90});},
+  d:4,run(t,ok){
+    const hoist=(hx,sy)=>{T('hs','translate('+hx+',0)');T('hsp','translate(130,'+sy+')');gE('hst').setAttribute('y2',sy)};
+    const lift=EP(t,0,.9);let sy=L(53,24,lift);
+    if(ok){const mv=EP(t,.9,2.7),dn=EP(t,2.7,3.5);sy=L(sy,51,dn);const hx=L(200,456,mv);hoist(hx,sy);
+      pose('pt',{x:hx+130,y:sy+159});pose('me',{x:L(120,376,mv),ar:-80*P(t,.6,.9),al:-70*P(t,.6,.9),lg:0});pose('me',{h:walkLeg(t,mv>0&&mv<1)/4});
+      if(t>3.4)mood('pt','ok');
+    }else{const mv=EP(t,.9,1.7),hx=L(200,300,mv);
+      if(t<1.7){hoist(hx,sy);pose('pt',{x:hx+130,y:sy+159});}
+      else{const f=E(P(t,1.7,2.2));hoist(hx,sy);O('hsl',0);T('hsp','translate(130,'+sy+') rotate('+osc(t,1.4,14*(1-P(t,1.7,3.2)))+')');
+        pose('pt',{x:hx+130+12*f,y:L(sy+159,FL-27,f)-Math.abs(osc(t,2,6))*P(t,2.2,2.3)*(1-P(t,2.3,2.8)),r:85*f,lg:L(-90,0,f)});mood('pt','hurt');mood('me','no');pose('me',{al:L(0,165,P(t,1.7,1.9)),ar:L(0,-165,P(t,1.7,1.9))})}
+      if(t<1.7)pose('me',{x:L(120,220,mv),ar:-80*P(t,.6,.9),al:-70*P(t,.6,.9)});
+    }}},
+drag:{set(){$('props').innerHTML=bedSVG(380,240)+'<rect id="ss" x="400" y="172" width="220" height="8" rx="3" fill="#7fd3ff" style="opacity:0"/>'+boltSVG('b1')+boltSVG('b2');pose('me',{x:330});pose('pt',{x:600,y:151,r:-90});},
+  d:3,run(t,ok){
+    if(ok){O('ss',P(t,0,.6));const m=EP(t,.8,2.4);pose('pt',{x:L(600,555,m)});T('ss','translate('+(-45*m)+',0)');pose('me',{ar:-70*P(t,0,.6),al:-70*P(t,0,.6)});if(t>2.4)mood('pt','ok');}
+    else{const g=EP(t,0,.6);pose('me',{x:L(330,372,g),ar:-35*g,al:-35*g,r:15*P(t,1.4,1.8)});pose('pt',{x:600-30*P(t,.8,1.8)+osc(t,6,3)*P(t,.8,1.8)*(1-P(t,1.8,2))});
+      if(t>1.6){O('b1',1);T('b1','translate('+(ACT.pt.x-100)+',140)');O('b2',1);T('b2','translate('+(ACT.me.x-30)+',150)');mood('pt','hurt');mood('me','hurt')}}}},
+think:{set(){$('props').innerHTML='<g id="bulb" style="opacity:0"><circle r="26" fill="#ffe66d" opacity=".45"/><circle r="15" fill="#ffd34d" stroke="#e0a000" stroke-width="2"/><rect x="-6" y="13" width="12" height="9" fill="#8b95a5"/></g>'+['q1','q2','q3'].map(i=>textSVG(i,0,0,'?','#c0392b',30)).join('');pose('me',{x:200});pose('pt',{x:420});},
+  d:2.4,run(t,ok){const [hx,hy]=headPos('me');
+    if(ok){O('bulb',P(t,.2,.7));T('bulb','translate('+hx+','+(hy-70)+') scale('+(1+osc(t,1.5,.08))+')');pose('me',{ar:-150*EP(t,0,.5)});if(t>.6)mood('me','ok');}
+    else{['q1','q2','q3'].forEach((q,i)=>{O(q,P(t,.1+i*.15,.4+i*.15));T(q,'translate('+(hx+Math.cos(t*3+i*2.1)*46)+','+(hy-40+Math.sin(t*3+i*2.1)*18)+')')});pose('me',{ar:-160+osc(t,3,12)});mood('me','no');pose('pt',{al:40*P(t,.5,.9),ar:-40*P(t,.5,.9)})}}},
+talk:{set(){$('props').innerHTML=cloudSVG('cl');pose('me',{x:160});pose('pt',{x:400});},
+  d:2.6,run(t,ok){
+    if(ok){const w=EP(t,0,1.2);pose('me',{x:L(160,262,w),h:walkLeg(t,w>0&&w<1)/3+6*P(t,1.2,1.6),ar:-55*EP(t,1.2,1.8)});if(t>1.6){mood('pt','ok');pose('pt',{h:-6*P(t,1.6,2)})}}
+    else{pose('me',{ar:-90*EP(t,0,.3)+osc(t,4,6)*P(t,.3,1)});O('cl',P(t,.6,1));T('cl','translate('+ACT.pt.x+','+L(-40,30,EP(t,.6,1.1))+')');pose('pt',{x:400+osc(t,5,3)*P(t,1,1.4)});if(t>1)mood('pt','no')}}},
+write:{set(){$('props').innerHTML='<g transform="translate(560,120) scale(1.6)">'+clipSVG('cbw',0,0)+'</g><path id="wl" d="M533 98 h40 M533 114 h34 M533 130 h40 M533 146 h28" stroke="#1f3c88" stroke-width="3" fill="none" stroke-dasharray="160" stroke-dashoffset="160"/><path id="ws" d="M532 100 l8 30 l8 -26 l8 34 l8 -30 l8 32 l8 -36" stroke="#c0392b" stroke-width="3" fill="none" stroke-dasharray="300" stroke-dashoffset="300"/>'+tickSVG('wt')+crossSVG('wx');pose('me',{x:420});pose('pt',{x:220});},
+  d:2.4,run(t,ok){pose('me',{ar:-70*P(t,0,.3)+osc(t,6,8)*P(t,.3,1.6)*(1-P(t,1.6,1.7))});
+    if(ok){gE('wl').setAttribute('stroke-dashoffset',160*(1-P(t,.3,1.6)));O('wt',P(t,1.6,1.9));T('wt','translate(618,60)');if(t>1.8)mood('me','ok')}
+    else{gE('ws').setAttribute('stroke-dashoffset',300*(1-P(t,.3,1.4)));O('wx',P(t,1.5,1.8));T('wx','translate(618,60)');if(t>1.5){mood('me','no');pose('me',{ar:-160+osc(t,3,10)})}}}},
+report:{set(){$('props').innerHTML='<g transform="translate(660,150)"><rect x="-50" y="-10" width="100" height="12" rx="3" fill="#a5743f"/><rect x="-44" y="2" width="6" height="80" fill="#7a5230"/><rect x="38" y="2" width="6" height="80" fill="#7a5230"/><rect x="-30" y="-34" width="56" height="24" rx="3" fill="#2f3a4f"/><text x="0" y="-60" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" fill="#1b1f3b">Manager</text></g><g id="pap" style="opacity:0"><rect x="-12" y="-15" width="24" height="30" fill="#fff" stroke="#1b1f3b" stroke-width="1.5"/><line x1="-7" y1="-6" x2="7" y2="-6" stroke="#9fb0c4"/><line x1="-7" y1="0" x2="7" y2="0" stroke="#9fb0c4"/></g><g id="zip" style="opacity:0"><rect x="-22" y="-5" width="44" height="10" rx="3" fill="#59606b"/><path d="M-18 0 h36" stroke="#ddd" stroke-width="2" stroke-dasharray="3 2"/></g>'+cloudSVG('cl')+tickSVG('rt');pose('me',{x:200});pose('pt',{x:420});},
+  d:2.8,run(t,ok){
+    if(ok){const m=EP(t,.3,1.8);O('pap',P(t,0,.3));T('pap','translate('+L(240,660,m)+','+(170-Math.sin(m*Math.PI)*80)+') rotate('+(m*360)+')');pose('me',{ar:-110*EP(t,0,.4)*(1-P(t,1.8,2.2))});O('rt',P(t,1.9,2.2));T('rt','translate(700,70)');if(t>2)mood('pt','ok')}
+    else{const [hx,hy]=headPos('me');O('zip',P(t,.2,.5));T('zip','translate('+hx+','+(hy+16)+')');mood('me','no');O('cl',P(t,.8,1.2));T('cl','translate('+ACT.pt.x+','+L(-40,30,EP(t,.8,1.3))+')');if(t>1.2){mood('pt','no');pose('pt',{x:420+osc(t,5,3)})}}}},
+fall:{set(){$('props').innerHTML='<ellipse id="cush" cx="0" cy="0" rx="26" ry="9" fill="#e8a33a" style="opacity:0"/>';pose('me',{x:160});pose('pt',{x:380});},
+  d:3.6,run(t,ok){const tip=EP(t,.2,.9)*20+osc(t,4,3)*P(t,.2,.9)*(1-P(t,.9,1));
+    if(ok){const w=EP(t,.4,1.2),d=EP(t,1.4,3);pose('me',{x:L(160,300,w),ar:-75*w,al:-40*w,r:18*d});pose('pt',{r:L(tip,86,d),y:L(FL,FL-27,d)});
+      if(t>2.9){const [hx,hy]=headPos('pt');O('cush',P(t,2.9,3.2));T('cush','translate('+hx+','+(hy+22)+')');mood('pt','ok')}}
+    else{if(t<1)pose('pt',{r:tip});const w=EP(t,.6,1),f=EP(t,1,1.4),g=EP(t,1.1,1.5);pose('me',{x:L(160,330,w),ar:-100*w,al:-60*w,r:-80*g,y:L(FL,FL-27,g)});
+      if(t>=1)pose('pt',{r:L(20,88,f),y:L(FL,FL-27,f)});if(t>1.4){mood('pt','hurt');mood('me','hurt')}}}},
+walk:{set(){$('props').innerHTML='<path id="rug" d="M440 '+(FL-1)+' h120 v3 h-120z M470 '+(FL-1)+' q8 -12 16 0" fill="#c0504d" style="opacity:0"/><g id="frm"><path d="M0 0 v-80 h34 v80 M0 -50 h34" stroke="#9aa6b2" stroke-width="5" fill="none" stroke-linecap="round"/></g>';pose('me',{x:200});pose('pt',{x:300});T('frm','translate(330,'+FL+')');},
+  d:3.4,run(t,ok){
+    if(ok){const w=EP(t,0,3);const x=L(300,520,w);pose('pt',{x,lg:0,h:walkLeg(t,w<1)/4,y:FL-Math.abs(osc(t,2.2,3))*(w<1?1:0)});T('frm','translate('+(x+30)+','+(FL-Math.max(0,osc(t,1.1,6)))+')');pose('me',{x:L(200,420,w)});if(t>3)mood('pt','ok')}
+    else{O('rug',1);const w=EP(t,0,1.5),x=L(300,450,w);if(t<1.5){pose('pt',{x,h:walkLeg(t,1)/4});T('frm','translate('+(x+30)+','+FL+')')}
+      else{const f=EP(t,1.5,2);pose('pt',{x:450,r:85*f,y:L(FL,FL-27,f)});T('frm','translate(480,'+FL+') rotate('+(80*f)+')');mood('pt','hurt');mood('me','no');pose('me',{al:160*P(t,1.6,1.8),ar:-160*P(t,1.6,1.8)})}}}},
+hazard:{set(){$('props').innerHTML='<path id="cab" d="M360 '+(FL-2)+' q20 -8 40 0 t40 0 t40 0 t40 0" stroke="#222" stroke-width="4" fill="none"/><rect x="520" y="200" width="16" height="22" rx="3" fill="#fff" stroke="#999"/>';pose('me',{x:160});pose('pt',{x:620});},
+  d:3.6,run(t,ok){
+    if(ok){const w=EP(t,0,1);pose('me',{x:L(160,380,w),r:25*P(t,1,1.3)*(1-P(t,1.8,2.1))});O('cab',1-P(t,1.3,1.9));const c=EP(t,2,3.4);pose('pt',{x:L(620,420,c),h:walkLeg(t,c>0&&c<1)/4});if(t>3.3)mood('pt','ok')}
+    else{const c=EP(t,0,1.2);if(t<1.3)pose('pt',{x:L(620,470,c),h:walkLeg(t,1)/4});else{const f=EP(t,1.3,1.8);pose('pt',{x:470,r:-85*f,y:L(FL,FL-27,f)});mood('pt','hurt');mood('me','no')}}}},
+wash:{set(){$('props').innerHTML='<g><rect x="452" y="150" width="90" height="24" rx="10" fill="#fff" stroke="#c9d3dc" stroke-width="2"/><rect x="488" y="174" width="18" height="'+(FL-174)+'" fill="#e9eef2"/><path d="M500 150 v-22 h-14" stroke="#9aa6b2" stroke-width="5" fill="none"/></g><g id="bb" style="opacity:0">'+[0,1,2,3,4,5].map(i=>'<circle id="bb'+i+'" r="'+(4+i%3*2)+'" fill="#bfe6f5" stroke="#fff"/>').join('')+'</g><g id="gh">'+germSVG('g0')+germSVG('g1')+germSVG('g2')+'</g><circle cx="640" cy="60" r="20" fill="none" stroke="#e6d6b0" stroke-width="6"/><circle id="tmr" cx="640" cy="60" r="20" fill="none" stroke="#1d7a46" stroke-width="6" stroke-dasharray="126" stroke-dashoffset="126" transform="rotate(-90 640 60)"/>'+textSVG('tmt',640,100,'40 secs','#1b1f3b',14);
+    pose('me',{x:400,al:-60,ar:-60});pose('pt',{x:700});[0,1,2].forEach(i=>T('g'+i,'translate('+(462+i*10)+','+(166-i*6)+') scale(.6)'));},
+  d:3,run(t,ok){
+    if(ok){pose('me',{ar:-60+osc(t,3,12)*(1-P(t,2.6,2.8)),al:-60-osc(t,3,12)*(1-P(t,2.6,2.8))});O('bb',P(t,.2,.4)*(1-P(t,2.6,3)));[0,1,2,3,4,5].forEach(i=>{const k=(t*.8+i/6)%1;T('bb'+i,'translate('+(462+osc(k,1,10)+i*4)+','+(160-k*60)+')')});
+      gE('tmr').setAttribute('stroke-dashoffset',126*(1-P(t,0,2.6)));O('tmt',1);O('gh',1-P(t,1,2.4));if(t>2.6)mood('me','ok')}
+    else{pose('me',{ar:-60+osc(t,3,12)*(1-P(t,.6,.7))});const m=EP(t,1,2.2);[0,1,2].forEach(i=>T('g'+i,'translate('+L(462+i*10,690+i*14,m)+','+(L(166-i*6,118+i*8,m)-Math.sin(m*Math.PI)*70)+') scale('+L(.6,.9,m)+')'));if(t>2.2)mood('pt','sick')}}},
+ppe:{set(){$('props').innerHTML=germSVG('g0')+germSVG('g1')+germSVG('g2');pose('me',{x:260});pose('pt',{x:520});[0,1,2].forEach(i=>O('g'+i,0));},
+  d:2.6,run(t,ok){
+    if(ok){ACT.me.apron.style.opacity=EP(t,.2,.9);if(t>1.2)mood('me',t>1.8?'ok':'', 'gloved');pose('me',{ar:-30*osc(t,1,1)*P(t,0,1.4)})}
+    else{[0,1,2].forEach(i=>{const m=EP(t,.3+i*.15,1.4+i*.15);O('g'+i,P(t,.2,.4));T('g'+i,'translate('+L(520,265+i*14,m)+','+(L(120,110+i*24,m)-Math.sin(m*Math.PI)*60)+') scale(.8)')});if(t>1.5)mood('me','sick')}}},
+spill:{set(){$('props').innerHTML='<ellipse id="pud" cx="0" cy="0" rx="50" ry="8" fill="#e8d35a" opacity=".8" transform="translate(470,'+(FL-2)+')"/><g id="kit" style="opacity:0"><rect x="-16" y="-24" width="32" height="24" rx="3" fill="#ffd34d" stroke="#b8860b"/><text x="0" y="-8" text-anchor="middle" font-size="7" font-family="sans-serif" font-weight="700">SPILL</text></g><g id="mop" style="opacity:0"><line x1="0" y1="0" x2="0" y2="-110" stroke="#8d6e5a" stroke-width="5"/><rect x="-18" y="-4" width="36" height="10" rx="3" fill="#cfd6de"/></g>'+germSVG('g0')+germSVG('g1');pose('me',{x:300});pose('pt',{x:640});O('g0',0);O('g1',0);},
+  d:2.8,run(t,ok){
+    if(ok){O('kit',P(t,0,.4));T('kit','translate(360,'+FL+')');const w=EP(t,.2,1);pose('me',{x:L(300,410,w),r:25*P(t,1,1.3)*(1-P(t,2.4,2.7)),ar:-40*P(t,1,1.3)});T('pud','translate(470,'+(FL-2)+') scale('+(1-EP(t,1.3,2.5))+')');if(t>2.5)mood('me','ok')}
+    else{O('mop',1);T('mop','translate('+(380+osc(t,1.5,30))+','+FL+') rotate('+osc(t,1.5,14)+')');pose('me',{x:340,ar:-50+osc(t,1.5,10)});T('pud','translate(470,'+(FL-2)+') scale('+(1+EP(t,.4,2.4))+',1.3)');
+      ['g0','g1'].forEach((g,i)=>{O(g,P(t,1+i*.3,1.3+i*.3));T(g,'translate('+(440+i*70)+','+(FL-20-Math.abs(osc(t,1.5,14)))+') scale(.8)')});if(t>2)mood('pt','no')}}},
+sick:{set(){$('props').innerHTML='<g id="home" style="opacity:0" transform="translate(640,40)"><rect x="-80" y="0" width="160" height="110" rx="12" fill="#fff" stroke="#1b1f3b" stroke-width="2"/><polygon points="-30,40 0,16 30,40" fill="#c4472f"/><rect x="-24" y="40" width="48" height="34" fill="#f3d5a6"/><rect x="-50" y="80" width="56" height="10" rx="3" fill="#5b8fd6"/><circle cx="-46" cy="74" r="7" fill="#e2b48c"/><text x="0" y="104" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="11" fill="#1b1f3b">Off sick for 48 hours</text></g><g id="snz" style="opacity:0"><circle r="22" fill="#b9d98c" opacity=".7"/><circle cx="18" cy="-8" r="14" fill="#b9d98c" opacity=".7"/></g>';pose('me',{x:200});pose('pt',{x:420});},
+  d:3,run(t,ok){
+    if(ok){const w=EP(t,0,1.4);pose('me',{x:L(200,-80,w),h:walkLeg(t,w<1)/4});O('home',P(t,1.4,2));mood('pt','ok')}
+    else{pose('me',{h:osc(t,3,14)*P(t,.2,.5)*(1-P(t,.5,.7))});const [hx,hy]=headPos('me');const m=EP(t,.5,1.8);O('snz',P(t,.4,.6));T('snz','translate('+L(hx+30,ACT.pt.x,m)+','+(hy-Math.sin(m*Math.PI)*30)+') scale('+L(.6,1.4,m)+')');if(t>1.8)mood('pt','sick')}}},
+alarm:{set(){$('props').innerHTML='<rect x="545" y="196" width="44" height="36" rx="4" fill="#59606b"/>'+flameSVG('f1')+'<g transform="translate(300,96)"><rect x="-14" y="-14" width="28" height="28" rx="3" fill="#d12d2d"/><rect x="-8" y="-8" width="16" height="16" fill="#fff"/></g><g id="bell" style="opacity:0"><path d="M-16 10 q0 -28 16 -28 q16 0 16 28z" fill="#ffd34d" stroke="#b8860b" stroke-width="2"/><circle cy="13" r="4" fill="#b8860b"/><path d="M-26 -10 q-6 10 0 20 M26 -10 q6 10 0 20" stroke="#d12d2d" stroke-width="3" fill="none"/></g>'+smokeSVG('sm',5);pose('me',{x:140});pose('pt',{x:400});},
+  idle(t){fire('f1',568,196,.7,t)},d:3.2,run(t,ok){
+    if(ok){fire('f1',568,196,.7,t);const w=EP(t,0,1.2);pose('me',{x:L(140,272,w),ar:-150*EP(t,1.2,1.5),h:walkLeg(t,w<1)/4});O('bell',P(t,1.5,1.7));T('bell','translate(300,46) rotate('+osc(t,6,14)*P(t,1.5,1.7)+')');if(t>2)mood('pt','ok')}
+    else{fire('f1',568,196,L(.7,2,EP(t,.3,2.6)),t);O('sm',P(t,.5,1));[0,1,2,3,4].forEach(i=>{const k=(t*.35+i/5)%1;T('sm'+i,'translate('+(560-k*360+i*20)+','+(140-k*110)+') scale('+(0.6+k)+')')});if(t>1.6){mood('pt','no');pose('pt',{x:400+osc(t,5,3)})}}}},
+ext:{set(){$('props').innerHTML='<rect x="600" y="186" width="40" height="46" rx="6" fill="#fff" stroke="#9aa6b2"/><rect x="590" y="212" width="16" height="12" fill="#ddd" stroke="#999"/>'+flameSVG('f1')+'<g id="exg" transform="translate(458,196)"><rect x="-9" y="-30" width="18" height="40" rx="6" fill="#d12d2d"/><rect x="-9" y="-16" width="18" height="7" fill="#1b1b1b"/><path d="M0 -30 v-6 h18" stroke="#222" stroke-width="3" fill="none"/></g><g id="spr" style="opacity:0">'+[0,1,2,3,4,5].map(i=>'<circle id="sp'+i+'" r="'+(5+i%3*3)+'" fill="#fff" stroke="#cfd6de"/>').join('')+'</g><g id="drp" style="opacity:0">'+[0,1,2,3].map(i=>'<path id="dp'+i+'" d="M0 -6 q5 7 0 10 q-5 -3 0 -10z" fill="#62b8d6"/>').join('')+'</g><g id="bang" style="opacity:0"><polygon points="0,-40 10,-12 40,-14 16,4 26,34 0,16 -26,34 -16,4 -40,-14 -10,-12" fill="#ffd34d" stroke="#ff7a1a" stroke-width="3"/></g>';pose('me',{x:420,ar:-40});pose('pt',{x:200});},
+  idle(t){fire('f1',618,186,1,t)},d:3,run(t,ok){
+    if(ok){O('spr',P(t,.3,.5)*(1-P(t,2.6,2.9)));[0,1,2,3,4,5].forEach(i=>{const k=(t*1.6+i/6)%1;T('sp'+i,'translate('+L(476,610,k)+','+(160+osc(k+i,1,8)+k*14)+')')});fire('f1',618,186,1-EP(t,.8,2.6),t);if(t>2.6)mood('me','ok')}
+    else{O('exg',0);O('drp',P(t,.2,.3)*(1-P(t,1,1.1)));[0,1,2,3].forEach(i=>{const k=P(t,.3+i*.05,1+i*.05);T('dp'+i,'translate('+L(470,612,k)+','+(170-Math.sin(k*Math.PI)*60)+')')});O('bang',P(t,1,1.1)*(1-P(t,1.8,2.2)));T('bang','translate(618,160) scale('+L(.4,1.5,EP(t,1,1.4))+')');fire('f1',618,186,L(1,1.8,EP(t,1,2)),t);
+      if(t>1){pose('me',{x:L(420,330,EP(t,1,1.4))});mood('me','hurt')}}}},
+pan:{set(){$('props').innerHTML='<rect x="520" y="182" width="160" height="50" fill="#8d6e5a"/><rect x="520" y="176" width="160" height="8" fill="#cfc6bd"/><rect x="560" y="166" width="70" height="12" rx="3" fill="#3a3a3a"/><rect x="630" y="168" width="36" height="5" fill="#3a3a3a"/>'+flameSVG('f1')+'<rect id="blk" x="-44" y="-6" width="88" height="34" rx="4" fill="#d12d2d" style="opacity:0"/><circle id="fb" r="10" fill="#ff7a1a" style="opacity:0"/><g id="drp" style="opacity:0">'+[0,1,2,3].map(i=>'<path id="dp'+i+'" d="M0 -6 q5 7 0 10 q-5 -3 0 -10z" fill="#62b8d6"/>').join('')+'</g>';pose('me',{x:420});pose('pt',{x:200});},
+  idle(t){fire('f1',596,166,.8,t)},d:3,run(t,ok){
+    if(ok){O('blk',P(t,.3,.5));T('blk','translate(595,'+L(60,160,EP(t,.4,1.3))+')');fire('f1',596,166,.8*(1-EP(t,1.1,1.6)),t);pose('me',{ar:-120*P(t,0,.4)*(1-P(t,1.2,1.5))});if(t>1.6)mood('me','ok')}
+    else{O('drp',P(t,.2,.3)*(1-P(t,1,1.1)));[0,1,2,3].forEach(i=>{const k=P(t,.3+i*.05,1+i*.05);T('dp'+i,'translate('+L(460,594,k)+','+(160-Math.sin(k*Math.PI)*60)+')')});const b=EP(t,1,1.7);O('fb',P(t,1,1.05)*(1-P(t,2.2,2.9)*.6));gE('fb').setAttribute('r',L(10,110,b));T('fb','translate(596,140)');fire('f1',596,166,L(.8,1.6,b),t);
+      if(t>1.1){pose('me',{x:L(420,320,EP(t,1.1,1.5))});mood('me','hurt')}}}},
+fdoor:{set(){$('props').innerHTML=smokeSVG('sm',6)+'<rect x="466" y="70" width="8" height="'+(FL-70)+'" fill="#7a5230"/><rect x="532" y="70" width="8" height="'+(FL-70)+'" fill="#7a5230"/><rect x="466" y="64" width="74" height="10" fill="#7a5230"/><g id="dl" transform="translate(474,0) scale(.15,1)"><rect x="0" y="74" width="58" height="'+(FL-74)+'" fill="#c98a4a" stroke="#7a5230" stroke-width="2"/><text x="29" y="150" text-anchor="middle" font-size="9" font-family="sans-serif" font-weight="700" fill="#fff">FIRE DOOR</text></g><polygon id="wdg" points="512,'+FL+' 530,'+FL+' 530,'+(FL-10)+'" fill="#e8a33a"/>'+smokeSVG('sm2',4);pose('me',{x:160});pose('pt',{x:320});O('sm',1);},
+  idle(t){[0,1,2,3,4,5].forEach(i=>{const k=(t*.3+i/6)%1;T('sm'+i,'translate('+(600+i*25+osc(k,1,12))+','+(170-k*120)+') scale('+(0.6+k*.8)+')')})},d:3,run(t,ok){this.idle(t);
+    if(ok){const w=EP(t,0,1.1);pose('me',{x:L(160,420,w),h:walkLeg(t,w<1)/4,r:20*P(t,1.1,1.4)*(1-P(t,1.7,2))});O('wdg',1-P(t,1.3,1.5));T('dl','translate(474,0) scale('+L(.15,1,EP(t,1.5,2.2))+',1)');if(t>2.2)mood('pt','ok')}
+    else{O('sm2',P(t,.4,.8));[0,1,2,3].forEach(i=>{const k=EP(t,.4+i*.15,2.4+i*.1);T('sm2'+i,'translate('+L(560,300+i*20,k)+','+(120+i*12)+') scale('+L(.5,1.3,k)+')')});if(t>1.8){mood('pt','no');pose('pt',{x:320+osc(t,5,3)})}}}},
+evac:{set(){$('props').innerHTML=flameSVG('f1')+smokeSVG('sm',6)+'<rect x="630" y="70" width="8" height="'+(FL-70)+'" fill="#7a5230"/><rect x="700" y="70" width="8" height="'+(FL-70)+'" fill="#7a5230"/><rect x="630" y="64" width="78" height="10" fill="#7a5230"/><rect x="640" y="38" width="58" height="20" rx="3" fill="#1d9a54"/><text x="669" y="53" text-anchor="middle" font-size="12" font-family="Fredoka, sans-serif" fill="#fff">EXIT</text><g id="dl" transform="translate(638,0) scale(.15,1)"><rect x="0" y="74" width="62" height="'+(FL-74)+'" fill="#c98a4a" stroke="#7a5230" stroke-width="2"/></g>'+tickSVG('et')+['q1','q2'].map(i=>textSVG(i,0,0,'?','#c0392b',28)).join('');pose('me',{x:260});pose('pt',{x:380});O('sm',1);},
+  idle(t){fire('f1',80,FL,1.2,t);[0,1,2,3,4,5].forEach(i=>{const k=(t*.3+i/6)%1;T('sm'+i,'translate('+(60+i*20+k*40)+','+(170-k*130)+') scale('+(0.6+k*.8)+')')})},d:3.6,run(t,ok){this.idle(t);
+    if(ok){const w=EP(t,.3,2.8);pose('me',{x:L(260,720,w),o:1-P(t,2.6,3)});pose('pt',{x:L(380,780,w),o:1-P(t,2.4,2.8),h:walkLeg(t,w<1)/4});T('dl','translate(638,0) scale('+L(.15,1,EP(t,3,3.4))+',1)');O('et',P(t,3.2,3.5));T('et','translate(669,120)')}
+    else{[0,1,2,3,4,5].forEach(i=>{const k=EP(t,.3,2.8);T('sm'+i,'translate('+(60+i*30+k*420)+','+(120-i*6)+') scale('+(1+k)+')')});['q1','q2'].forEach((q,i)=>{const [hx,hy]=headPos('pt');O(q,P(t,.6,.9));T(q,'translate('+(hx+Math.cos(t*3+i*3)*40)+','+(hy-40)+')')});if(t>1.5){mood('pt','no');pose('pt',{x:380+osc(t,5,3)})}}}},
+meds:{set(){$('props').innerHTML='<g transform="translate(600,0)"><rect x="-44" y="150" width="88" height="70" rx="6" fill="#e9eef5" stroke="#9fb0c4" stroke-width="2"/><circle cx="-32" cy="'+(FL-6)+'" r="6" fill="#555"/><circle cx="32" cy="'+(FL-6)+'" r="6" fill="#555"/></g>'+clipSVG('cb',680,120)+tickSVG('ct')+cupSVG('pc')+'<g id="dz" style="opacity:0">'+[0,1,2].map(i=>'<path id="dz'+i+'" d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2z" fill="#ffd34d"/>').join('')+'</g>'+crossSVG('cx');pose('me',{x:500});pose('pt',{x:220});T('pc','translate(590,150)');},
+  d:3.4,run(t,ok){const [hx,hy]=headPos('pt');
+    const give=(a)=>{const w=EP(t,a,a+.8);pose('me',{x:L(500,330,w),al:L(0,70,EP(t,a+.6,a+1)),h:walkLeg(t,w>0&&w<1)/4});const c=EP(t,a+.8,a+1.4);T('pc','translate('+L(L(590,300,w),hx+16,c)+','+L(150,hy+18,c)+')')};
+    if(ok){O('ct',P(t,.2,.6));T('ct','translate(680,70)');give(.8);if(t>2.6)mood('pt','ok')}
+    else{give(.2);if(t>1.8){O('dz',1);[0,1,2].forEach(i=>T('dz'+i,'translate('+(hx+Math.cos(t*4+i*2.1)*34)+','+(hy-30+Math.sin(t*4+i*2.1)*10)+')'));pose('pt',{r:osc(t,1.2,8)*P(t,1.8,2.2)});mood('pt','no')}}}},
+sign:{set(){PLAYS.meds.set();},d:3,run(t,ok){const [hx,hy]=headPos('pt');
+    if(ok){const w=EP(t,0,.8);pose('me',{x:L(500,330,w),al:70*EP(t,.6,1)});const c=EP(t,.8,1.4);T('pc','translate('+L(L(590,300,w),hx+16,c)+','+L(150,hy+18,c)+')');if(t>1.4)mood('pt','ok');O('ct',P(t,2,2.4));T('ct','translate(680,70)')}
+    else{O('ct',P(t,0,.4));T('ct','translate(680,70)');const w=EP(t,.6,1.4);pose('me',{x:L(500,330,w),al:70*EP(t,1.2,1.6)});const c=EP(t,1.4,1.9);T('pc','translate('+L(L(590,300,w),hx+16,c)+','+(L(150,hy+18,c)+Math.max(0,P(t,2,2.5))*(FL-hy-24))+') rotate('+(120*P(t,2,2.5))+')');if(t>2.4){O('cx',1);T('cx','translate(730,70)');O('ct',0);mood('pt','no')}}}},
+refuse:{set(){$('props').innerHTML=clipSVG('cb',560,120)+tickSVG('ct')+'<g id="yg" style="opacity:0"><rect x="-10" y="-14" width="20" height="18" rx="3" fill="#fff" stroke="#1b1f3b"/><rect x="-10" y="-14" width="20" height="5" fill="#ff7ab3"/></g>'+cloudSVG('cl');pose('me',{x:420});pose('pt',{x:220});},
+  d:3,run(t,ok){
+    if(ok){pose('pt',{h:osc(t,2.5,14)*P(t,.2,.4)*(1-P(t,1.3,1.5)),al:90*EP(t,.2,.6)*(1-P(t,1.4,1.8))});pose('me',{h:osc(t,2,6)*P(t,1.4,1.6)*(1-P(t,2,2.2)),ar:-70*P(t,1.6,1.9)});O('ct',P(t,2,2.4));T('ct','translate(560,60)');if(t>2)mood('pt','ok')}
+    else{const [hx,hy]=headPos('pt');const m=EP(t,.4,1.4);O('yg',1);T('yg','translate('+L(400,hx+18,m)+','+L(170,hy+20,m)+')');pose('me',{x:L(420,320,m),al:70*m});O('cl',P(t,1.4,1.8));T('cl','translate('+ACT.pt.x+','+L(-40,30,EP(t,1.4,1.9))+')');if(t>1.4){mood('pt','no');pose('pt',{x:220+osc(t,5,3)})}}}},
+cpr:{set(){$('props').innerHTML='<path id="hrt" d="M0 6 c-8 -10 -20 0 -10 10 l10 9 l10 -9 c10 -10 -2 -20 -10 -10z" fill="#ff5c8a" style="opacity:0"/><g id="aed" style="opacity:0"><rect x="-22" y="-28" width="44" height="34" rx="5" fill="#1d9a54"/><path d="M0 -20 l-6 10 h6 l-3 10 l10 -14 h-6 l4 -6z" fill="#fff"/></g>'+boltSVG('zap')+'<path id="ecg" d="M380 60 h80 l10 -26 l12 44 l10 -36 l8 18 h40 h80" stroke="#1d9a54" stroke-width="4" fill="none" stroke-dasharray="320" stroke-dashoffset="320"/><path id="flat" d="M380 60 h240" stroke="#9aa6b2" stroke-width="4" fill="none" stroke-dasharray="240" stroke-dashoffset="240"/><circle id="sir" cx="760" cy="40" r="14" fill="#ff3b30" style="opacity:0"/>';pose('pt',{x:620,y:FL-27,r:-90});pose('me',{x:540,y:FL+26,ar:-25,al:25});mood('pt','sleep');},
+  d:3.6,run(t,ok){
+    if(ok){pose('me',{y:FL+26+Math.abs(osc(t,2,6))*(1-P(t,2,2.1))});O('hrt',P(t,.2,.4)*(1-P(t,2.6,2.8)));T('hrt','translate(540,120) scale('+(1+Math.abs(osc(t,2,.25)))+')');O('aed',P(t,1.8,2));T('aed','translate(720,'+FL+')');O('zap',P(t,2.2,2.25)*(1-P(t,2.5,2.6)));T('zap','translate(580,170) scale(1.5)');gE('ecg').setAttribute('stroke-dashoffset',320*(1-P(t,2.5,3.4)));if(t>3)mood('pt','ok')}
+    else{pose('me',{y:L(FL+26,FL,EP(t,0,.5)),x:L(540,420,EP(t,0,.6)),al:60*P(t,.5,.8),ar:-60*P(t,.5,.8)});gE('flat').setAttribute('stroke-dashoffset',240*(1-P(t,.6,2.4)));O('sir',(Math.floor(t*4)%2)*P(t,1,1.2));mood('me','no')}}},
+choke:{set(){$('props').innerHTML='<circle id="fp" r="7" fill="#c98a4a" style="opacity:0"/>'+cupSVG('cp','#9bd6ff');pose('me',{x:300});pose('pt',{x:420});mood('pt','hurt','blue-skin');T('cp','translate(-50,-50)');},
+  idle(t){pose('pt',{h:osc(t,1.5,6)})},d:3,run(t,ok){const [hx,hy]=headPos('pt');
+    if(ok){pose('me',{ar:-60+osc(t,3,40)*P(t,.2,.3)*(1-P(t,1.5,1.6))});pose('pt',{x:420+Math.max(0,osc(t,3,4))*(1-P(t,1.5,1.6))});const f=P(t,1.6,2.2);O('fp',P(t,1.6,1.65)*(1-P(t,2.1,2.2)));T('fp','translate('+(hx+20+f*120)+','+(hy+10-Math.sin(f*Math.PI)*60+f*40)+')');if(t>1.8)mood('pt','ok','')}
+    else{const m=EP(t,.3,1);T('cp','translate('+L(330,hx+18,m)+','+L(180,hy+20,m)+')');pose('me',{al:0,ar:-70*m});const f=EP(t,1.8,2.4);pose('pt',{r:85*f,y:L(FL,FL-27,f)})}}},
+recov:{set(){$('props').innerHTML='<g id="br" style="opacity:0">'+[0,1,2].map(i=>'<circle id="br'+i+'" r="'+(4+i*2)+'" fill="#bfe6f5"/>').join('')+'</g>'+tickSVG('rt');pose('pt',{x:620,y:FL-27,r:-90});pose('me',{x:400});mood('pt','sleep');},
+  d:3,run(t,ok){
+    if(ok){pose('me',{x:L(400,540,EP(t,0,.6)),y:L(FL,FL+26,EP(t,.4,.7)),ar:-25,al:25});pose('pt',{r:L(-90,-76,EP(t,.6,1.6)),y:L(FL-27,FL-34,EP(t,.6,1.6))});const [hx,hy]=headPos('pt');O('br',P(t,1.6,1.8));[0,1,2].forEach(i=>{const k=(t*.7+i/3)%1;T('br'+i,'translate('+(hx-30-k*20)+','+(hy-10-k*30)+')')});O('rt',P(t,2.4,2.8));T('rt','translate(620,90)')}
+    else{const u=EP(t,.3,1.3);pose('me',{x:L(400,470,u),ar:-80*u});pose('pt',{r:L(-90,0,u),y:L(FL-27,FL,u)});if(t>1.6){const f=EP(t,1.8,2.3);pose('pt',{r:85*f,y:L(FL,FL-27,f)});mood('pt','hurt')}}}},
+eat:{set(){$('props').innerHTML=chairSVG(310)+tableSVG(420,150)+'<ellipse cx="480" cy="164" rx="26" ry="6" fill="#fff" stroke="#ccc"/><ellipse id="fd" cx="480" cy="160" rx="16" ry="5" fill="#e8a33a"/><g id="crumbs" style="opacity:0">'+[0,1,2].map(i=>'<circle id="cr'+i+'" r="4" fill="#e8a33a"/>').join('')+'</g>';pose('pt',{x:336,y:210,lg:-90});pose('me',{x:160});},
+  d:3.2,run(t,ok){
+    if(ok){const cyc=.5-.5*Math.cos(Math.min(t,3)*Math.PI*2/1);pose('pt',{ar:-40-110*cyc});T('fd','scale(1)');gE('fd').setAttribute('rx',16*(1-.8*P(t,0,3)));if(t>2.6)mood('pt','ok')}
+    else{pose('pt',{x:336+osc(t,5,3),h:osc(t,4,10)});mood('pt','hurt');const [hx,hy]=headPos('pt');O('crumbs',P(t,.4,.5));[0,1,2].forEach(i=>{const k=(t*1.3+i/3)%1;T('cr'+i,'translate('+(hx+20+k*60+i*6)+','+(hy+10-Math.sin(k*Math.PI)*30+k*30)+')')})}}},
+drink:{set(){$('props').innerHTML=chairSVG(310)+tableSVG(420,150)+cupSVG('cp','#9bd6ff')+'<rect x="640" y="50" width="28" height="130" rx="6" fill="#fff" stroke="#9aa6b2" stroke-width="2"/><rect id="gf" x="644" y="54" width="20" height="122" rx="4" fill="#58b0e8"/><line x1="636" y1="62" x2="672" y2="62" stroke="#1d7a46" stroke-width="2" stroke-dasharray="4 3"/>'+textSVG('gt',654,200,'Drinks today','#1b1f3b',13)+'<g id="sun" style="opacity:0"><circle cx="760" cy="50" r="20" fill="#ffd34d"/><path d="M730 80 q6 -8 0 -16 M745 88 q6 -8 0 -16" stroke="#ff7a1a" stroke-width="3" fill="none"/></g>';pose('pt',{x:336,y:210,lg:-90});pose('me',{x:160});O('gt',1);T('cp','translate(470,166)');},
+  d:3.2,run(t,ok){const g=(v,col)=>{const h=122*v;const e=gE('gf');e.setAttribute('y',54+122-h);e.setAttribute('height',h);e.setAttribute('fill',col)};
+    if(ok){const cyc=.5-.5*Math.cos(Math.min(t,3)*Math.PI*2/1);pose('pt',{ar:-40-110*cyc});const [hx,hy]=headPos('pt');T('cp','translate('+L(470,hx+18,cyc)+','+L(166,hy+20,cyc)+')');g(L(.45,1,P(t,0,3)),'#58b0e8');if(t>2.8)mood('pt','ok')}
+    else{g(.45,(Math.floor(t*3)%2)?'#c0392b':'#e0726a');pose('pt',{h:18*EP(t,.3,2)});mood('pt','sleep');O('sun',P(t,.5,1))}}},
+turn:{set(){$('props').innerHTML=bedSVG(360,250)+'<circle id="rs" cx="0" cy="0" r="5" fill="#d22" opacity=".85"/><rect id="ss" x="380" y="172" width="210" height="8" rx="3" fill="#7fd3ff" style="opacity:0"/>'+tickSVG('rt')+textSVG('rtt',650,124,'Turned on time','#1d7a46',14);pose('pt',{x:590,y:151,r:-90});pose('me',{x:300});T('rs','translate(596,168)');},
+  d:3,run(t,ok){
+    if(ok){const w=EP(t,0,.6);pose('me',{x:L(300,330,w),ar:-60*EP(t,.6,1.2),al:-60*EP(t,.6,1.2)});O('ss',P(t,.4,.8));pose('pt',{r:L(-90,-72,EP(t,1,2)),y:L(151,138,EP(t,1,2))});O('rs',.85*(1-P(t,1.6,2.6)));O('rt',P(t,2.2,2.5));T('rt','translate(650,90)');O('rtt',P(t,2.2,2.5));if(t>2.2)mood('pt','ok')}
+    else{gE('rs').setAttribute('r',L(5,17,EP(t,.3,2.4)));gE('rs').setAttribute('fill',t>1.4?'#7a0d0d':'#d22');if(t>1.2)mood('pt','hurt')}}},
+seiz:{set(){$('props').innerHTML='<ellipse id="cush" rx="28" ry="9" fill="#e8a33a" style="opacity:0"/>'+textSVG('tm',660,70,'Timing: 0:00','#1b1f3b',16)+boltSVG('b1')+boltSVG('b2');pose('pt',{x:620,y:FL-27,r:-90});pose('me',{x:330});mood('pt','sleep');},
+  idle(t){pose('pt',{y:FL-27+osc(t,7,2.5),al:osc(t,6,20),ar:osc(t,6.5,20)})},d:3.4,run(t,ok){
+    if(ok){const a=1-P(t,.8,2.6);pose('pt',{y:FL-27+osc(t,7,2.5*a),al:osc(t,6,20*a),ar:osc(t,6.5,20*a)});const [hx,hy]=headPos('pt');O('cush',P(t,.3,.8));T('cush','translate('+hx+','+(hy+18)+')');pose('me',{x:L(330,470,EP(t,0,.6)),y:L(FL,FL+26,EP(t,.5,.8)),al:20*P(t,.5,.8),ar:-20*P(t,.5,.8)});O('tm',1);gE('tm').textContent='Timing: 0:0'+Math.min(9,Math.floor(t*2.5));if(t>2.6)mood('pt','sleep')}
+    else{const w=EP(t,0,.8);pose('me',{x:L(330,560,w),y:L(FL,FL+26,w),ar:-30*w,al:30*w});pose('pt',{y:FL-27+osc(t,9,5),al:osc(t,8,30),ar:osc(t,8.5,30)});if(t>1.2){O('b1',1);O('b2',1);T('b1','translate(530,170)');T('b2','translate(620,180)');mood('pt','hurt')}}}},
+hypo:{set(){$('props').innerHTML=cupSVG('jg','#ffb020')+'<g transform="translate(560,70)"><rect width="130" height="16" rx="8" fill="#fff" stroke="#9aa6b2" stroke-width="2"/><rect id="en" x="3" y="3" width="25" height="10" rx="5" fill="#c0392b"/><text x="65" y="-8" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="13" fill="#1b1f3b">Energy</text></g>'+textSVG('dt',0,0,'DIET','#c0392b',11);pose('me',{x:260});pose('pt',{x:420});mood('pt','no');T('jg','translate(300,190)');},
+  idle(t){pose('pt',{x:420+osc(t,6,2)})},d:3.2,run(t,ok){const [hx,hy]=headPos('pt');const w=EP(t,0,.8),c=EP(t,.8,1.5)*(1-EP(t,1.8,2.2));
+    pose('me',{x:L(260,330,w),ar:-70*w});T('jg','translate('+L(L(300,370,w),hx+18,c)+','+L(190,hy+20,c)+')');
+    if(ok){gE('en').setAttribute('width',L(25,124,EP(t,1.6,2.8)));gE('en').setAttribute('fill',t>2.2?'#1d7a46':'#e8a33a');pose('pt',{x:420+osc(t,6,2*(1-P(t,1.6,2.2)))});if(t>2.2)mood('pt','ok')}
+    else{O('dt',1);T('dt','translate('+(L(L(300,370,w),hx+18,c))+','+(L(190,hy+20,c)+8)+')');pose('pt',{x:420+osc(t,6,2)});if(t>2.2){const f=EP(t,2.2,2.9);pose('pt',{r:85*f,y:L(FL,FL-27,f)});mood('pt','sleep')}}}},
+bag:{set(){$('props').innerHTML=bedSVG(330,260)+'<path id="tb" d="M540 160 q40 10 70 40" stroke="#c9b48a" stroke-width="3" fill="none"/><g id="bg"><rect x="-16" y="0" width="32" height="40" rx="8" fill="#fff8d6" stroke="#c9b48a" stroke-width="2"/><rect id="lq" x="-13" y="24" width="26" height="13" rx="5" fill="#f2cf6a"/></g><g id="drp" style="opacity:0">'+[0,1,2].map(i=>'<path id="dp'+i+'" d="M0 -5 q4 6 0 9 q-4 -3 0 -9z" fill="#f2cf6a"/>').join('')+'</g>'+textSVG('arw',660,140,'','#1d7a46',30)+tickSVG('rt')+germSVG('g0')+germSVG('g1');pose('pt',{x:570,y:151,r:-90});pose('me',{x:220});T('bg','translate(612,200)');O('g0',0);O('g1',0);},
+  d:3,run(t,ok){
+    if(ok){gE('lq').setAttribute('y',L(24,12,P(t,.3,2)));gE('lq').setAttribute('height',L(13,25,P(t,.3,2)));O('rt',P(t,2,2.3));T('rt','translate(612,170)');if(t>2)mood('pt','ok')}
+    else{const u=EP(t,.3,1);T('bg','translate(612,'+L(200,96,u)+')');gE('tb').setAttribute('d','M540 160 q40 '+L(10,-40,u)+' 70 '+L(40,-64,u));O('drp',P(t,1.1,1.2));[0,1,2].forEach(i=>{const k=(t*1.2+i/3)%1;T('dp'+i,'translate(612,'+L(138,FL,k)+')')});
+      ['g0','g1'].forEach((g,i)=>{O(g,P(t,1.6+i*.2,1.9+i*.2));T(g,'translate('+(470+i*50)+','+(130-Math.abs(osc(t,1.5,10)))+') scale(.7)')});if(t>1.8)mood('pt','hurt')}}},
+fridge:{set(){$('props').innerHTML='<rect x="460" y="56" width="100" height="'+(FL-56)+'" rx="6" fill="#eef2f5" stroke="#b7c2cc" stroke-width="2"/><line x1="460" y1="110" x2="560" y2="110" stroke="#b7c2cc" stroke-width="2"/><rect x="548" y="66" width="4" height="30" fill="#8b95a5"/><rect x="548" y="122" width="4" height="50" fill="#8b95a5"/><rect x="470" y="120" width="46" height="26" rx="4" fill="#fff" stroke="#1b1f3b"/><text id="th" x="493" y="139" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" fill="#1f3c88">4°C</text><g id="ctn" transform="translate(620,'+FL+')"><rect x="-14" y="-40" width="28" height="40" fill="#fff" stroke="#1b1f3b"/><polygon points="-14,-40 0,-52 14,-40" fill="#fff" stroke="#1b1f3b"/><rect x="-14" y="-28" width="28" height="10" fill="#62b8d6"/></g><g id="snw" style="opacity:0">'+[0,1,2,3].map(i=>'<text id="sw'+i+'" font-size="16" fill="#62b8d6">*</text>').join('')+'</g>'+germSVG('g0')+germSVG('g1')+tickSVG('rt');pose('me',{x:360});pose('pt',{x:720});O('g0',0);O('g1',0);},
+  d:2.8,run(t,ok){
+    if(ok){O('snw',1);[0,1,2,3].forEach(i=>{const k=(t*.5+i/4)%1;T('sw'+i,'translate('+(476+i*20)+','+(70+k*36)+')')});pose('me',{ar:-60*EP(t,.6,1)});O('rt',P(t,1.4,1.8));T('rt','translate(620,150)');if(t>1.6)mood('me','ok')}
+    else{const th=gE('th');th.textContent=Math.round(L(4,15,P(t,0,1.2)))+'°C';th.setAttribute('fill','#c0392b');T('ctn','translate(620,'+FL+') rotate('+osc(t,2,6)+')');['g0','g1'].forEach((g,i)=>{O(g,P(t,1+i*.2,1.3+i*.2));T(g,'translate('+(610+i*24)+','+(170-Math.abs(osc(t+i,1.5,18)))+') scale(.7)')});if(t>2)mood('pt','sick')}}},
+teeth:{set(){$('props').innerHTML='<g id="tbr"><rect x="0" y="-3" width="46" height="6" rx="3" fill="#62b8d6"/><rect x="-8" y="-6" width="12" height="7" rx="2" fill="#fff" stroke="#9aa6b2"/></g><g id="spk" style="opacity:0">'+[0,1,2].map(i=>'<path id="sk'+i+'" d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2z" fill="#ffd34d"/>').join('')+'</g>'+germSVG('g0')+germSVG('g1')+boltSVG('b1');pose('me',{x:240});pose('pt',{x:420});O('g0',0);O('g1',0);},
+  d:2.8,run(t,ok){const [hx,hy]=headPos('pt');
+    if(ok){T('tbr','translate('+(hx+8+osc(t,4,7)*(1-P(t,2,2.1)))+','+(hy+16)+')');O('spk',P(t,2,2.2));[0,1,2].forEach(i=>T('sk'+i,'translate('+(hx-14+i*14)+','+(hy+30)+') scale('+(1+osc(t,2,.3))+')'));if(t>2)mood('pt','ok')}
+    else{T('tbr','translate(600,'+FL+') rotate(90)');['g0','g1'].forEach((g,i)=>{O(g,P(t,.3+i*.2,.6+i*.2));T(g,'translate('+(hx+Math.cos(t*4+i*3)*30)+','+(hy+18+Math.sin(t*4+i*3)*8)+') scale(.5)')});O('b1',P(t,1.4,1.5));T('b1','translate('+(hx+30)+','+(hy+10)+') scale(.8)');if(t>1.4)mood('pt','hurt')}}},
+obs:{set(){$('props').innerHTML='<g transform="translate(640,0)"><rect x="-46" y="70" width="92" height="64" rx="6" fill="#2f3a4f"/><rect x="-40" y="76" width="80" height="44" rx="3" fill="#123"/><text id="ms" x="0" y="104" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" fill="#58d08c">--</text><rect x="-6" y="134" width="12" height="'+(FL-134)+'" fill="#59606b"/></g><rect id="cuff" x="-8" y="-10" width="16" height="22" rx="4" fill="#5b8fd6" style="opacity:0"/><g id="ph" style="opacity:0"><rect x="-7" y="-12" width="14" height="24" rx="3" fill="#1b1f3b"/></g><circle id="sir" cx="640" cy="50" r="12" fill="#ff3b30" style="opacity:0"/>'+textSVG('pt2',0,0,'Calling the GP','#1b1f3b',14);pose('me',{x:200});pose('pt',{x:440});},
+  d:3.4,run(t,ok){
+    if(ok){const w=EP(t,0,1);pose('me',{x:L(200,350,w),h:walkLeg(t,w<1)/4});const [ax,ay]=[ACT.pt.x-34,FL-70];O('cuff',P(t,1,1.3));T('cuff','translate('+ax+','+ay+')');gE('ms').textContent=t>1.3?'NEWS2 3':'--';pose('me',{ar:-150*EP(t,1.8,2.2)});const [hx,hy]=headPos('me');O('ph',P(t,2,2.2));T('ph','translate('+(hx+30)+','+hy+')');O('pt2',P(t,2.3,2.6));T('pt2','translate('+hx+','+(hy-50)+')');if(t>2.6)mood('pt','ok')}
+    else{const w=EP(t,0,1.4);pose('me',{x:L(200,-60,w),h:walkLeg(t,w<1)/4});const e=gE('ms');e.textContent='NEWS2 7';e.setAttribute('fill','#ff5c5c');O('sir',(Math.floor(t*4)%2)*P(t,1,1.2));if(t>1.4)mood('pt','sleep','')}}},
+comfort:{set(){$('props').innerHTML=chairSVG(250)+bedSVG(380,240)+'<circle id="gw" r="40" fill="#ffd34d" opacity=".25" style="opacity:0"/><g id="nts" style="opacity:0"><text id="n0" font-size="22" fill="#7b4fb0">&#9834;</text><text id="n1" font-size="22" fill="#7b4fb0">&#9835;</text></g>'+cloudSVG('cl');pose('pt',{x:600,y:151,r:-90});pose('me',{x:276,y:210,lg:-90});mood('pt','sleep');},
+  d:3,run(t,ok){const [hx,hy]=headPos('pt');
+    if(ok){pose('me',{ar:-70*EP(t,0,.8)});O('gw',.35*P(t,.3,.8));T('gw','translate('+hx+','+hy+') scale('+(1+osc(t,.8,.1))+')');O('nts',P(t,.8,1.1));[0,1].forEach(i=>{const k=(t*.5+i/2)%1;T('n'+i,'translate('+(hx-30+i*30)+','+(hy-30-k*50)+')')})}
+    else{const u=EP(t,.3,.8),w=EP(t,.8,2.2);pose('me',{lg:L(-90,0,u),y:L(210,FL,u),x:L(276,-60,w)});O('cl',P(t,1.6,2));T('cl','translate('+hx+','+(hy-60)+')');if(t>2)mood('pt','no')}}}
+};
+PLAYS.door={set(){$('props').innerHTML='<rect x="380" y="40" width="440" height="'+(FL-40)+'" fill="#d9a07a"/><rect x="380" y="32" width="440" height="12" fill="#8b5a44"/><rect x="470" y="96" width="70" height="'+(FL-96)+'" rx="4" fill="#2f6a8f"/><circle cx="528" cy="170" r="4" fill="#f2cf6a"/><rect x="600" y="90" width="150" height="80" rx="4" fill="#cfeaff" stroke="#fff" stroke-width="6"/><rect x="620" y="150" width="56" height="12" rx="5" fill="#e8a33a"/><circle cx="614" cy="150" r="9" fill="#f1c9a5"/>'+textSVG('hlp',690,128,'Help!','#c0392b',18)+'<g id="ph" style="opacity:0"><rect x="-7" y="-12" width="14" height="24" rx="3" fill="#1b1f3b"/></g>'+textSVG('kn',505,80,'knock knock','#1b1f3b',14)+'<circle id="amb" cx="770" cy="60" r="12" fill="#3b7bff" style="opacity:0"/>'+tickSVG('rt');pose('me',{x:420});pose('pt',{x:-200,o:0});},
+  idle(t){O('hlp',.4+.6*Math.abs(osc(t,.8,1)))},d:3.6,who:'me',run(t,ok){this.idle(t);
+    if(ok){pose('me',{ar:-90+osc(t,3,12)*P(t,.2,.3)*(1-P(t,1,1.1))});O('kn',P(t,.2,.4)*(1-P(t,1.1,1.3)));pose('me',{ar:t>1.2?-150:ACT.me.ar});const [hx,hy]=headPos('me');O('ph',P(t,1.2,1.5));T('ph','translate('+(hx+30)+','+hy+')');O('amb',(Math.floor(t*4)%2)*P(t,2.2,2.4));O('rt',P(t,2.8,3.1));T('rt','translate(675,200)');if(t>1.5)mood('me','ok')}
+    else{const w=EP(t,.4,2.6);pose('me',{x:L(420,-60,w),h:walkLeg(t,w>0&&w<1)/4})}}};
+
+let RAF=0,IRAF=0,CUR=null;
+function stopAnims(){cancelAnimationFrame(RAF);cancelAnimationFrame(IRAF)}
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawScene(r,key){
+  stopAnims();CUR=PLAYS[key]||PLAYS.talk;
+  const me=CARERS[save.me||0],old=/^#[a-f]/i.test(r.hair)||r.hair==='#e0e0e0';
+  const sc=$('scene');sc.setAttribute('class','scene');sc.setAttribute('viewBox','0 0 860 260');sc.style.setProperty('--rb',r.rb);
+  sc.innerHTML='<rect x="0" y="0" width="860" height="260" fill="var(--rb)"/><rect x="0" y="200" width="860" height="60" fill="rgba(0,0,0,.07)"/><rect x="0" y="198" width="860" height="4" fill="rgba(0,0,0,.08)"/>'+
+  '<g transform="translate(40,26)" opacity=".85"><rect width="84" height="64" rx="4" fill="#cfeaff" stroke="#fff" stroke-width="6"/><line x1="42" y1="0" x2="42" y2="64" stroke="#fff" stroke-width="4"/><circle cx="64" cy="18" r="8" fill="#ffd34d"/></g>'+
+  '<g id="props"></g>'+rigSVG('aMe',me,'carer',false)+rigSVG('aPt',{skin:r.skin,hair:r.hair,top:'#e8a33a',look:r.look||'short'},'client',old)+'<g id="fx"></g><g id="bub"></g>';
+  bindActor('me','aMe');bindActor('pt','aPt');pose('me',{x:160});pose('pt',{x:380});mood('me','');mood('pt','');
+  CUR.set();Object.keys(ACT).forEach(k=>pose(k,{}));
+  if(CUR.idle&&!RM()){const t0=performance.now();const st=now=>{CUR.idle((now-t0)/1000);IRAF=requestAnimationFrame(st)};IRAF=requestAnimationFrame(st)}
+}
+function bubble(text,who){
+  const k=who==='carer'||who==='me'?'me':'pt';const a=ACT[k];if(!a||!$('bub'))return;
+  const w=Math.min(300,text.length*8.6+28),x=Math.max(8,Math.min(852-w,a.x-w/2+30));
+  $('bub').innerHTML='<g transform="translate('+x+',6)"><g class="bubble"><rect width="'+w+'" height="34" rx="17" fill="#fff" stroke="#1b1f3b" stroke-width="2"/><text x="'+w/2+'" y="22" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="15" fill="#1b1f3b">'+text+'</text></g></g>';
+}
+function endFx(ok,k){
+  const [hx,hy]=headPos(k);let h='';
+  if(ok)h=[0,1,2,3].map(i=>'<g transform="translate('+(hx-12+i*8)+','+(hy-30)+')"><path class="heart" style="--dx:'+(i*22-30)+'px;animation-delay:'+(i*.12)+'s" d="M0 6 c-8 -10 -20 0 -10 10 l10 9 l10 -9 c10 -10 -2 -20 -10 -10z" fill="#ff5c8a"/></g>').join('');
+  else h='<g transform="translate('+hx+','+(hy-44)+')"><g class="spin">'+[0,1,2].map(i=>'<path transform="translate('+(Math.cos(i*2.1)*26).toFixed(1)+','+(Math.sin(i*2.1)*8).toFixed(1)+')" d="M0 -7 L2 -2 L7 0 L2 2 L0 7 L-2 2 L-7 0 L-2 -2z" fill="#ffd34d" stroke="#e08a00"/>').join('')+'</g></g><g transform="translate('+(hx+34)+','+(hy-30)+')"><text class="bang" font-family="Fredoka, sans-serif" font-size="40" font-weight="700" fill="#ff3b30">!</text></g>';
+  $('fx').insertAdjacentHTML('beforeend',h);
+}
+function playOut(ok){
+  if(!CUR||!$('scene')||$('scene').style.display==='none')return;
+  stopAnims();const p=CUR,who=p.who||'pt';
+  const done=()=>{endFx(ok,who);bubble(pickOne(SAY[ok?'ok':'no']),who)};
+  if(RM()){p.run(p.d,ok);done();return}
+  const t0=performance.now();const st=now=>{const t=Math.min((now-t0)/1000,p.d);p.run(t,ok);if(t<p.d)RAF=requestAnimationFrame(st);else done()};RAF=requestAnimationFrame(st);
+}
+function wobble(){const a=ACT.pt;if(!a)return;a.el.classList.remove('huh');void a.el.getBoundingClientRect();a.el.classList.add('huh');bubble('Hmm? Not that one yet.','pt')}
+
+function drawMe(){
+  $('meRow').innerHTML=CARERS.map((p,i)=>'<button type="button" class="me'+((save.me||0)===i?' on':'')+'" data-me="'+i+'" aria-label="Carer look '+(i+1)+'" aria-pressed="'+((save.me||0)===i)+'"><svg viewBox="-45 -190 90 110" aria-hidden="true">'+personSVG(0,p,'carer','',false).replace('translate(0,196)','translate(0,0)')+'</svg></button>').join('');
+}
+
+function start(id){
+  let r=ALL.find(x=>x.id===id),qs;
+  if(!r)return;
+  if(!r.qs)qs=shuf(ROOMS.filter(rm=>rm.set===r.set).flatMap(rm=>rm.qs.map((q,i)=>({...q,room:rm,ak:akFor(rm.id,i)})))).slice(0,12);
+  else qs=r.qs.map((q,i)=>({...q,q:q.q||'Choose the best entry for: '+q.label,room:r,ak:akFor(r.id,i)}));
+  window.__vals=[];
+  run={id,mix:!r.qs,qs,i:0,score:0,res:[],meter:60,picked:[],mist:0,done:false};
+  show('play');render();
+}
+function show(v){['home','top','ccb','play','done'].forEach(s=>$(s).hidden=!(s===v||(v==='home'&&(s==='top'||s==='ccb'))));window.scrollTo(0,0)}
+
+function render(){
+  const q=run.qs[run.i],r=run.mix?ALL.find(x=>x.id===run.id):q.room;
+  $('pTitle').textContent=r.topic;$('pScore').textContent=run.score;
+  $('dots').innerHTML=run.qs.map((_,i)=>'<i class="'+(i<run.res.length?(run.res[i]?'ok':'no'):i===run.i?'now':'')+'"></i>').join('');
+  const m=q.room.meter&&!run.mix;
+  $('meter').hidden=!m;if(m){$('mName').textContent=q.room.client+'\'s distress';$('mBar').style.width=run.meter+'%'}
+  run.done=false;run.picked=[];run.mist=0;
+  const F=q.room.form;
+  $('scene').style.display=F?'none':'';$('card').hidden=!!F;$('paper').hidden=!F;
+  if(F){$('card').innerHTML='';stopAnims();renderForm(q);return}
+  drawScene(q.room,q.ak);
+  let h='<div class="who">'+q.room.place+' · '+q.room.client+'</div><h3 id="qh" tabindex="-1">'+q.q+'</h3>';
+  if(q.t==='seq'){
+    run.order=shuf(q.items);
+    h+='<div class="seqline" id="line"><em>Tap the steps below in order</em></div><div class="chips" id="chips">'+run.order.map((t,i)=>'<button type="button" class="chip" data-c="'+i+'">'+t+'</button>').join('')+'</div>';
+  }else{
+    run.map=shuf(q.o.map((_,i)=>i));
+    h+='<div class="opts">'+run.map.map(i=>'<button type="button" class="opt" data-o="'+i+'">'+q.o[i]+'</button>').join('')+'</div>';
+  }
+  h+='<div id="fbx"></div>';
+  $('card').innerHTML=h;$('qh').focus({preventScroll:true});
+}
+
+function renderForm(q){
+  const F=q.room.form,V=window.__vals;
+  run.map=shuf(q.o.map((_,i)=>i));
+  const rows=run.qs.map((f,i)=>{
+    if(i<run.i){const v=V[i]||{};return '<div class="frow"><div class="flab">'+f.label+'</div><div class="fval'+(v.ok?'':' fix')+'">'+(v.ok?'':'<s>'+f.o[v.p]+'</s>')+'<span class="ink">'+f.o[f.a]+'</span>'+(v.ok?'<i class="tick" aria-label="correct"></i>':'')+'</div></div>'}
+    if(i===run.i)return '<div class="frow now" id="act"><div class="flab" id="qh" tabindex="-1">'+f.label+'</div><div><div id="wv"></div><p class="hint">Choose the best entry:</p><div class="opts">'+run.map.map(k=>'<button type="button" class="opt" data-o="'+k+'">'+f.o[k]+'</button>').join('')+'</div><div id="fbx"></div></div></div>';
+    return '<div class="frow todo"><div class="flab">'+f.label+'</div><div class="fval"></div></div>'}).join('');
+  $('paper').innerHTML='<details class="scen" open><summary>'+(F.kind==='weekly'?'Your notes':'What happened')+'</summary>'+F.scen+'</details><div class="sheet"><div class="shead"><b>'+F.title+'</b><span>'+F.where+'</span></div>'+rows+'</div>';
+  const a=$('act');if(run.i>0&&a)a.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  $('qh').focus({preventScroll:true});
+}
+
+function feedback(ok,q,extra){
+  run.done=true;run.res.push(ok);
+  if(!ok)run.miss=(run.miss||[]).concat([q]);
+  $('pScore').textContent=run.score;
+  const last=run.i===run.qs.length-1;
+  $('fbx').innerHTML='<div class="fb'+(ok?'':' bad')+'"><b>'+(extra||(ok?'Good practice.':'Not quite.'))+'</b><p>'+q.why+'</p></div><div class="next"><button type="button" class="btn" id="nx">'+(last?'Finish':'Next')+'</button></div>';
+  $('dots').children[run.i].className=ok?'ok':'no';
+  $('nx').focus({preventScroll:true});
+}
+
+function pick(i){
+  const q=run.qs[run.i];if(run.done)return;
+  const ok=i===q.a;
+  if(ok)run.score+=100;
+  if(q.d&&!run.mix){run.meter=Math.max(5,Math.min(100,run.meter+q.d[i]));$('mBar').style.width=run.meter+'%'}
+  document.querySelectorAll('.opt').forEach(b=>{const n=+b.dataset.o;b.disabled=true;if(n===q.a)b.classList.add('right');else if(n===i)b.classList.add('wrong')});
+  if(q.room.form){
+    window.__vals[run.i]={ok,p:i};
+    $('wv').innerHTML='<div class="fval'+(ok?'':' fix')+'">'+(ok?'':'<s>'+q.o[i]+'</s>')+'<span class="ink">'+q.o[q.a]+'</span>'+(ok?'<i class="tick"></i>':'<i class="cross"></i>')+'</div>';
+    if(!ok){const a=$('act');a.classList.remove('oops');void a.offsetWidth;a.classList.add('oops')}
+    document.querySelector('#act .hint').hidden=true;document.querySelector('#act .opts').hidden=true;
+    feedback(ok,q,ok?'Good entry.':'Corrected in red pen.');return;
+  }
+  playOut(ok);
+  feedback(ok,q,ok?null:'Not quite. The safer choice is highlighted.');
+}
+
+function chip(c){
+  const q=run.qs[run.i];if(run.done)return;
+  const t=run.order[c],need=q.items[run.picked.length],btn=document.querySelector('[data-c="'+c+'"]');
+  if(t===need){
+    run.picked.push(t);btn.remove();
+    $('line').innerHTML=run.picked.map(p=>'<span>'+p+'</span>').join('');
+    if(run.picked.length===q.items.length){
+      const pts=run.mist===0?100:run.mist===1?50:0;run.score+=pts;
+      playOut(run.mist<=1);
+      feedback(run.mist<=1,q,run.mist===0?'Perfect order.':run.mist===1?'Nearly perfect, one slip.':'Done, with '+run.mist+' slips.');
+    }
+  }else{run.mist++;btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');wobble()}
+}
+
+function next(){
+  if(run.i<run.qs.length-1){run.i++;render();return}
+  finish();
+}
+function finish(){
+  const max=run.qs.length*100,pct=run.score/max;
+  const stars=pct>=.9?3:pct>=.7?2:pct>=.5?1:0;
+  const prev=save[run.id]||{stars:0,score:0};
+  save[run.id]={stars:Math.max(prev.stars,stars),score:Math.max(prev.score,run.score)};persist();
+  const r=ALL.find(x=>x.id===run.id);
+  $('dTitle').textContent=r.topic+': shift report';
+  $('dStars').innerHTML=starsHTML(stars);
+  $('dScore').textContent=run.score+' pts';
+  const st=$('dStamp');st.hidden=!r.form;if(r.form){st.className='stamp '+(pct>=.7?'ok':'no');st.textContent=pct>=.7?'Approved by manager':'Returned for corrections'}
+  $('dMsg').textContent=stars===3?'Excellent practice. You are shift ready.':stars===2?'Solid work. Review the points below.':stars===1?'A good start. Try the room again.':'Have another go and read each explanation.';
+  const ms=run.miss||[];
+  $('mHead').hidden=!ms.length;
+  $('miss').innerHTML=ms.map(q=>'<li><b>'+q.q+'</b>'+q.why+'</li>').join('');
+  show('done');$('dTitle').focus({preventScroll:true});drawHome();
+}
+
+document.addEventListener('click',e=>{
+  const pp=e.target.closest('.scene .actor');
+  if(pp){const c=pp.classList.contains('carer');pp.classList.remove('hop');void pp.getBoundingClientRect();pp.classList.add('hop');bubble(c?pickOne(SAY.me):pickOne(SAY.tap),c?'me':'pt');return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.me!==undefined){save.me=+b.dataset.me;persist();drawMe();return}
+  if(b.dataset.r)start(b.dataset.r);
+  else if(b.dataset.o!==undefined)pick(+b.dataset.o);
+  else if(b.dataset.c!==undefined)chip(+b.dataset.c);
+  else if(b.id==='nx')next();
+  else if(b.id==='back'||b.id==='home2'){run=null;show('home')}
+  else if(b.id==='again')start(run.id);
+  else if(b.id==='reset'){if(b.dataset.sure){save={};persist();drawMe();drawHome();b.textContent='Progress cleared';delete b.dataset.sure}else{b.dataset.sure=1;b.textContent='Tap again to confirm reset'}}
+});
+
+window.claude?.hot?.snapshot?.(()=>({save}));
+const boot=d=>{if(d&&d.save)save=d.save;drawMe();drawHome();show('home')};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
